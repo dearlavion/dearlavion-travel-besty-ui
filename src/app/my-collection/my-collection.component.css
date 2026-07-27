@@ -58,6 +58,16 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.collection-name {
+  transition: color 0.18s ease;
+}
+
+.collection-info:hover .collection-name {
+  color: var(--color-coral-deep);
 }
 
 .collection-name {
