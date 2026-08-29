@@ -56,6 +56,17 @@ export class ProductCatalogService {
   // /product/:id[/items/:itemId] uses instead.
   ensureAllLoaded(): void {
     if (this.fetchAllStarted) return;
+    this.reload();
+  }
+
+  /**
+   * Forces a fresh fetch regardless of what's already cached. This service is provided in root, so
+   * its copy of the catalog lives for the whole browser tab and Angular's client-side routing never
+   * clears it — an admin who edits a product and navigates around keeps seeing the old data until a
+   * full page reload. Mirrors ProductItemService.reload().
+   */
+  reload(): void {
+    if (environment.useMockData) return;
     this.fetchAllStarted = true;
     this.http
       .get<ProductListResponse>(PUBLIC_BASE, { params: { size: 200 } })

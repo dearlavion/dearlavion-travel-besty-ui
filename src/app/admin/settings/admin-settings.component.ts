@@ -2,6 +2,8 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { isObservable } from 'rxjs';
 import { CatalogCacheService } from '../../common/catalog-cache/catalog-cache.service';
+import { ProductCatalogService } from '../../shop/product-catalog.service';
+import { ProductItemService } from '../../shop/product-item.service';
 import { BASE_CURRENCY, CURRENCY_OPTIONS } from '../../common/currency';
 import { ExchangeRateService } from '../../common/exchange-rate.service';
 import { StoreSettingsService } from '../../common/store-settings.service';
@@ -18,6 +20,12 @@ import { ToastService } from '../../common/toast/toast.service';
 })
 export class AdminSettingsComponent {
   private readonly catalogCache = inject(CatalogCacheService);
+  // Resetting "the product cache" has to mean all of it. The store engine's snapshot is only one of
+  // three layers: these two services are provided in root, so their copies live for the whole
+  // browser tab and client-side routing never clears them. Resetting the server alone left an admin
+  // reloading the page to see their own edit.
+  private readonly productCatalog = inject(ProductCatalogService);
+  private readonly productItems = inject(ProductItemService);
   private readonly exchange = inject(ExchangeRateService);
   private readonly storeSettings = inject(StoreSettingsService);
   private readonly toast = inject(ToastService);
@@ -181,6 +189,9 @@ export class AdminSettingsComponent {
     this.resettingCache.set(true);
     this.catalogCache.refresh().subscribe({
       next: (status) => {
+        // Server snapshot rebuilt; now discard this tab's copies so the admin sees the same data.
+        this.productCatalog.reload();
+        this.productItems.reload();
         this.resettingCache.set(false);
         this.toast.show(`Product cache reset — ${status.products} products, ${status.items} items`);
       },

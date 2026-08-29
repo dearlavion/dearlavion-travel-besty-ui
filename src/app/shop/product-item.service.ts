@@ -176,6 +176,16 @@ export class ProductItemService {
     this.refetchViews();
   }
 
+  /**
+   * Forces a fresh fetch of the whole item catalog, discarding what's cached. Public counterpart to
+   * ProductCatalogService.reload() — this service is provided in root, so its copy survives every
+   * client-side navigation and only a full page reload would otherwise clear it.
+   */
+  reload(): void {
+    if (environment.useMockData) return;
+    this.refetchViews();
+  }
+
   // Forces a fresh full-catalog fetch regardless of current state — used after admin mutations
   // (create/update) so `views` reflects the change. Sets 'loading' up front so a concurrent
   // ensureCatalogLoaded() call doesn't kick off a second, redundant fetch.
