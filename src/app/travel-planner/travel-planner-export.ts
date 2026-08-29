@@ -5,11 +5,19 @@ interface TripRow {
   destination: string;
   dates: string;
   activity: string;
-  when: string;
+  /** Raw ISO, kept unformatted so each export can present it its own way. */
+  startsAt: string;
+  endsAt: string;
   notes: string;
 }
 
-const HEADERS = ['Destination', 'Dates', 'Activity', 'When', 'Notes'];
+/** Excel gets start and end in their own columns so they can be sorted and filtered. */
+const CSV_HEADERS = ['DESTINATION', 'DATES', 'ACTIVITY', 'START', 'END', 'NOTES'];
+/** The PDF keeps them combined — it's read, not sorted, and one column wastes less width. */
+const PDF_HEADERS = ['DESTINATION', 'DATES', 'ACTIVITY', 'WHEN', 'NOTES'];
+
+/** --tint-green (#EBF2E4), the same header tint the app uses elsewhere. */
+const HEADER_FILL: [number, number, number] = [235, 242, 228];
 
 function formatDate(iso?: string | null): string {
   if (!iso) return '';
@@ -44,7 +52,7 @@ export function toRows(plan: TravelPlan): TripRow[] {
         : formatDate(destination.startsOn);
 
     if (!destination.activities?.length) {
-      rows.push({ destination: destination.name, dates, activity: '', when: '', notes: '' });
+      rows.push({ destination: destination.name, dates, activity: '', startsAt: '', endsAt: '', notes: '' });
       continue;
     }
     destination.activities.forEach((activity, i) => {
@@ -52,7 +60,8 @@ export function toRows(plan: TravelPlan): TripRow[] {
         destination: i === 0 ? destination.name : '',
         dates: i === 0 ? dates : '',
         activity: activity.name,
-        when: activityWhen(activity.startsAt, activity.endsAt),
+        startsAt: activity.startsAt ?? '',
+        endsAt: activity.endsAt ?? '',
         notes: activity.description ?? '',
       });
     });
@@ -80,9 +89,14 @@ function triggerDownload(blob: Blob, filename: string): void {
  */
 export function downloadTripCsv(plan: TravelPlan): void {
   const escape = (value: string) => `"${(value ?? '').replace(/"/g, '""')}"`;
+  // "2026-09-09 13:00" is what Excel recognises as a real date-time, so Start and End sort and
+  // filter as dates rather than as text. Prose like "Sept 9, 1:00 PM" would sort alphabetically.
+  const cell = (iso: string) => (iso ? iso.slice(0, 16).replace('T', ' ') : '');
   const lines = [
-    HEADERS.map(escape).join(','),
-    ...toRows(plan).map((r) => [r.destination, r.dates, r.activity, r.when, r.notes].map(escape).join(',')),
+    CSV_HEADERS.map(escape).join(','),
+    ...toRows(plan).map((r) =>
+      [r.destination, r.dates, r.activity, cell(r.startsAt), cell(r.endsAt), r.notes].map(escape).join(','),
+    ),
   ];
   triggerDownload(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }),
     `${slugify(plan.name)}.csv`);
@@ -112,13 +126,13 @@ export async function downloadTripPdf(plan: TravelPlan): Promise<void> {
   let y = margin + 34;
 
   const drawHeader = () => {
-    doc.setFillColor(237, 225, 245); // --tint-violet
+    doc.setFillColor(...HEADER_FILL);
     doc.rect(margin, y - 13, widths.reduce((a, b) => a + b, 0), 22, 'F');
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(22, 32, 46);
     let x = margin;
-    HEADERS.forEach((header, i) => {
+    PDF_HEADERS.forEach((header, i) => {
       doc.text(header, x + 6, y + 2);
       x += widths[i];
     });
@@ -130,7 +144,13 @@ export async function downloadTripPdf(plan: TravelPlan): Promise<void> {
   doc.setFontSize(9.5);
 
   for (const row of rows) {
-    const cells = [row.destination, row.dates, row.activity, row.when, row.notes];
+    const cells = [
+      row.destination,
+      row.dates,
+      row.activity,
+      activityWhen(row.startsAt, row.endsAt),
+      row.notes,
+    ];
     // Wrap first so the row's height is known before deciding whether it fits on this page.
     const wrapped = cells.map((cell, i) => doc.splitTextToSize(cell || '', widths[i] - 12));
     const height = Math.max(...wrapped.map((lines) => lines.length)) * 12 + 8;
