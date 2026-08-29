@@ -18,6 +18,9 @@
   <div class="navlinks">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
     <a routerLink="/travel" routerLinkActive="active">Travel Kits</a>
+    @if (authService.token()) {
+      <a routerLink="/planner" routerLinkActive="active">Planner</a>
+    }
     <a routerLink="/shop" routerLinkActive="active">Shop</a>
     <a routerLink="/about" routerLinkActive="active">About</a>
   </div>
@@ -107,6 +110,9 @@
         >Home</a
       >
       <a routerLink="/travel" routerLinkActive="active" (click)="closeMobileMenu()">Travel Kits</a>
+      @if (authService.token()) {
+        <a routerLink="/planner" routerLinkActive="active" (click)="closeMobileMenu()">Planner</a>
+      }
       <a routerLink="/shop" routerLinkActive="active" (click)="closeMobileMenu()">Shop</a>
       @if (authService.isAdmin()) {
         <a routerLink="/admin" routerLinkActive="active" (click)="closeMobileMenu()">Administration</a>

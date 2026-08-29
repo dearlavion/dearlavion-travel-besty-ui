@@ -37,6 +37,8 @@ import { TrackPackagesComponent } from './profile/track-packages/track-packages.
 import { TrackPackageDetailComponent } from './profile/track-packages/order-detail/track-package-detail.component';
 import { AddPaymentComponent } from './checkout/add-payment/add-payment.component';
 import { requireLoginGuard } from './auth/require-login.guard';
+import { TravelPlannerDetailComponent } from './travel-planner/travel-planner-detail.component';
+import { TravelPlannerListComponent } from './travel-planner/travel-planner-list.component';
 import { requireAdminGuard } from './auth/require-admin.guard';
 import { confirmLeaveMyKitGuard } from './my-kit/confirm-leave.guard';
 
@@ -49,6 +51,14 @@ export const routes: Routes = [
   { path: 'my-kit', component: MyKitComponent, canDeactivate: [confirmLeaveMyKitGuard] },
   { path: 'my-kit/:savedId', component: MyKitComponent },
   { path: 'popular/:id', component: MyKitComponent },
+  // The planner is its own section, not a panel inside the profile dashboard: planning a trip is a
+  // focused task, and the sidebar competes with a form that already nests activities inside
+  // destinations. Both routes are login-only — a plan belongs to an account.
+  { path: 'planner', component: TravelPlannerListComponent, canActivate: [requireLoginGuard] },
+  { path: 'planner/:id', component: TravelPlannerDetailComponent, canActivate: [requireLoginGuard] },
+  // Earlier links (and anything already bookmarked) still resolve.
+  { path: 'profile/travel-planner', redirectTo: 'planner', pathMatch: 'full' },
+  { path: 'profile/travel-planner/:id', redirectTo: 'planner/:id' },
   {
     path: 'profile',
     component: ProfileShellComponent,

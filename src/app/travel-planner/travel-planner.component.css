@@ -1,0 +1,484 @@
+/* Both planner views are standalone pages under /planner, so each provides its own container.
+   Matches .kit-page on /my-kit. */
+.planner-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+.planner-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.planner-head h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.planner-note,
+.planner-empty {
+  margin: 0;
+  color: #6b6b6b;
+}
+
+.planner-empty {
+  padding: 1.5rem 0;
+}
+
+.planner-back {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  color: #6b6b6b;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.planner-back:hover {
+  color: #e8833a;
+}
+
+.planner-title-input {
+  width: 100%;
+  max-width: 26rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  font-weight: 600;
+  font-family: inherit;
+  background: transparent;
+}
+
+.planner-title-input:hover,
+.planner-title-input:focus {
+  border-color: #d8d8d8;
+  background: #fff;
+}
+
+.planner-create {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.planner-input,
+.destination-name,
+.activity-name,
+.activity-desc,
+.destination-dates input,
+.activity-row input[type='datetime-local'] {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.planner-input {
+  flex: 1;
+  max-width: 24rem;
+}
+
+/* Matches .kit-action-btn on /my-kit — pill shaped, quiet border, lift on hover, and a tint rather
+   than a saturated fill for the primary action. The planner shouldn't introduce a second button
+   language into the app. */
+.planner-primary-btn,
+.planner-secondary-btn,
+.planner-ghost-btn,
+.planner-danger-btn {
+  appearance: none;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: #16202e;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.planner-primary-btn:hover:not(:disabled),
+.planner-secondary-btn:hover:not(:disabled),
+.planner-ghost-btn:hover:not(:disabled),
+.planner-danger-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.planner-primary-btn:disabled,
+.planner-secondary-btn:disabled,
+.planner-ghost-btn:disabled,
+.planner-danger-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.planner-primary-btn {
+  background: var(--tint-violet, #efe7fb);
+  border-color: transparent;
+}
+
+/* "Add destination" is an invitation to fill an empty area, so it keeps the dashed full-width
+   treatment — but in the same pill vocabulary as everything else. */
+.planner-secondary-btn {
+  width: 100%;
+  padding: 0.75rem;
+  border-style: dashed;
+  background: transparent;
+  color: #6b6357;
+}
+
+.planner-danger-btn {
+  background: var(--tint-pink, #fce9ec);
+  border-color: transparent;
+  color: #a32c2c;
+}
+
+.planner-error {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #a33;
+}
+
+.planner-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.planner-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.planner-card-main {
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+.planner-card-name {
+  display: block;
+  font-weight: 600;
+}
+
+.planner-card-main:hover .planner-card-name {
+  color: #e8833a;
+}
+
+.planner-card-meta {
+  display: block;
+  margin-top: 0.15rem;
+  color: #7a7a7a;
+  font-size: 0.88rem;
+}
+
+.planner-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.destination-card {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.destination-head {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.destination-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.destination-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.destination-dates label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #6b6b6b;
+}
+
+.activity-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.activity-row {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+/* Name and remove button share a line; everything else stacks. The previous single-row grid put
+   five controls side by side, two of them datetime-local inputs whose intrinsic minimum is ~200px
+   — and grid items default to min-width:auto, so they couldn't shrink and the row overflowed its
+   card instead of reflowing. */
+.activity-line {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.activity-remove {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.7rem;
+  line-height: 1;
+}
+
+.activity-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.activity-times label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #6b6b6b;
+}
+
+/* Without this, every input keeps its intrinsic width as a minimum and refuses to shrink inside a
+   flex or grid parent — the actual cause of the overlap. */
+.activity-row input,
+.destination-dates input,
+.destination-head input {
+  min-width: 0;
+}
+
+.activity-name,
+.activity-desc {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.activity-empty {
+  color: #9a9a9a;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 780px) {
+  .activity-times {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .planner-head {
+    flex-direction: column;
+  }
+}
+
+.planner-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.planner-create-inline {
+  margin-bottom: 0.35rem;
+}
+
+.planner-hint {
+  margin: 0 0 1rem;
+  color: #8a8a8a;
+  font-size: 0.85rem;
+}
+
+/* A field owns its own error, so the message lands under the control it's about rather than in a
+   banner the user has to map back to a row. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.field-error {
+  margin: 0;
+  color: #c0392b;
+  font-size: 0.82rem;
+}
+
+.destination-name.invalid,
+.activity-name.invalid,
+.destination-dates input.invalid,
+.activity-times input.invalid {
+  border-color: #d64545;
+  background: #fffafa;
+}
+
+/* Save and delete sit after the destinations: the page is a form you work down, so the actions
+   belong where the editing ends rather than above it. */
+.planner-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #ececec;
+}
+
+/* ── Read-only view ─────────────────────────────────────────────────────────────────────────── */
+/* Each destination takes the next tint from the same palette the kit cards use, so a long trip
+   reads as distinct stops at a glance rather than one undifferentiated wall. */
+
+.planner-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.view-card {
+  border: none;
+}
+
+.view-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.view-name {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.view-dates {
+  color: #6b6357;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.view-activities {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.view-activity {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  /* Sits on the card's tint rather than replacing it, so the grouping stays visible. */
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.view-activity-name {
+  font-weight: 600;
+}
+
+.view-activity-when {
+  color: #6b6357;
+  font-size: 0.85rem;
+}
+
+.view-activity-desc {
+  color: #5f5f5f;
+  font-size: 0.88rem;
+}
+
+.view-activity-empty {
+  color: #7a7266;
+  font-size: 0.9rem;
+}
+
+/* Editing keeps the same per-destination tint as the read-only view, so a stop stays recognisable
+   when you switch modes. Controls sit on white so they still read as editable against the tint. */
+.destination-card {
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.destination-card .activity-row {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.destination-card input {
+  background: #fff;
+}
+
+/* ── Export ─────────────────────────────────────────────────────────────────────────────────── */
+
+.export-wrap {
+  position: relative;
+}
+
+.export-menu {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 12rem;
+  padding: 0.3rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Opens upward: the button sits in the page footer, so a downward menu would fall off-screen. */
+.export-menu button {
+  appearance: none;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.export-menu button:hover {
+  background: var(--tint-cream, #fdf7ee);
+}

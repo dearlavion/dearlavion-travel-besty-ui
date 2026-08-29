@@ -1,0 +1,252 @@
+<div class="planner-page">
+  @if (notFound()) {
+    <p class="planner-empty">That trip doesn't exist, or isn't yours.</p>
+    <a routerLink="/planner" class="planner-ghost-btn">Back to trips</a>
+  } @else if (!loaded()) {
+    <p class="planner-empty">Loading…</p>
+  } @else {
+    <section class="planner-head">
+      <div class="planner-head-text">
+        <div class="planner-actions">
+          @if (editing()) {
+            <button type="button" class="planner-ghost-btn" (click)="cancelEditing()">← Done editing</button>
+          } @else {
+            <button type="button" class="planner-primary-btn" (click)="startEditing()">✏️ Edit trip</button>
+          }
+          <button type="button" class="planner-ghost-btn" (click)="startNewTrip()">✈️ Plan a new trip</button>
+          <button type="button" class="planner-ghost-btn" (click)="browseTrips()">🗂️ Browse trips</button>
+        </div>
+        @if (editing()) {
+          <input
+            type="text"
+            name="planName"
+            class="planner-title-input"
+            maxlength="80"
+            aria-label="Trip name"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+          />
+        } @else {
+          <h1 class="planner-title">{{ name() }}</h1>
+        }
+      </div>
+    </section>
+
+    @if (namingNewTrip()) {
+      <form class="planner-create planner-create-inline" (ngSubmit)="createNewTrip()">
+        <input
+          type="text"
+          name="newTripName"
+          class="planner-input"
+          placeholder="Name your next trip — e.g. Japan 2027"
+          maxlength="80"
+          [ngModel]="newTripName()"
+          (ngModelChange)="newTripName.set($event)"
+        />
+        <button type="submit" class="planner-primary-btn" [disabled]="!newTripName().trim() || creating()">
+          {{ creating() ? 'Creating…' : 'Create and open' }}
+        </button>
+        <button type="button" class="planner-ghost-btn" (click)="cancelNewTrip()">Cancel</button>
+      </form>
+      <p class="planner-hint">Opening a new trip leaves this one — save first if you've made changes.</p>
+    }
+
+    @if (!editing()) {
+      @for (destination of destinations(); track $index; let destIndex = $index) {
+        <section class="destination-card view-card" [style.background]="tintFor(destIndex)">
+          <header class="view-head">
+            <h2 class="view-name">{{ destination.name }}</h2>
+            <span class="view-dates">{{ destinationDates(destination) }}</span>
+          </header>
+
+          <ul class="view-activities">
+            @for (activity of destination.activities; track $index) {
+              <li class="view-activity">
+                <span class="view-activity-name">{{ activity.name }}</span>
+                @if (activityWhen(activity); as when) {
+                  <span class="view-activity-when">{{ when }}</span>
+                }
+                @if (activity.description) {
+                  <span class="view-activity-desc">{{ activity.description }}</span>
+                }
+              </li>
+            } @empty {
+              <li class="view-activity-empty">Nothing planned here yet.</li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        <p class="planner-empty">No destinations yet — press Edit trip to add the first one.</p>
+      }
+    } @else {
+    @for (destination of destinations(); track $index; let destIndex = $index) {
+      <section class="destination-card" [style.background]="tintFor(destIndex)">
+        <header class="destination-head">
+          <div class="field">
+            <input
+              type="text"
+              class="destination-name"
+              placeholder="Destination — e.g. Bangkok – Din Daeng"
+              [class.invalid]="!!destinationNameError(destIndex)"
+              [ngModel]="destination.name"
+              [name]="'destName' + destIndex"
+              (ngModelChange)="patchDestination(destIndex, { name: $event })"
+              (blur)="markTouched('d' + destIndex + '.name')"
+            />
+            @if (destinationNameError(destIndex); as error) {
+              <p class="field-error" role="alert">{{ error }}</p>
+            }
+          </div>
+          <button type="button" class="planner-ghost-btn" (click)="removeDestination(destIndex)">Remove</button>
+        </header>
+
+        <div class="field">
+          <div class="destination-dates">
+            <label>
+              <span>From</span>
+              <input
+                type="date"
+                [class.invalid]="!!destinationDateError(destIndex)"
+                [ngModel]="destination.startsOn"
+                [name]="'destStart' + destIndex"
+                (ngModelChange)="patchDestination(destIndex, { startsOn: $event })"
+                (blur)="markTouched('d' + destIndex + '.dates')"
+              />
+            </label>
+            <label>
+              <span>To (optional)</span>
+              <input
+                type="date"
+                [class.invalid]="!!destinationDateError(destIndex)"
+                [ngModel]="destination.endsOn"
+                [name]="'destEnd' + destIndex"
+                (ngModelChange)="patchDestination(destIndex, { endsOn: $event })"
+                (blur)="markTouched('d' + destIndex + '.dates')"
+              />
+            </label>
+          </div>
+          @if (destinationDateError(destIndex); as error) {
+            <p class="field-error" role="alert">{{ error }}</p>
+          }
+        </div>
+
+        <ul class="activity-list">
+          @for (activity of destination.activities; track $index; let actIndex = $index) {
+            <li class="activity-row">
+              <div class="activity-line">
+                <div class="field">
+                  <input
+                    type="text"
+                    class="activity-name"
+                    placeholder="Activity — e.g. Explore city"
+                    [class.invalid]="!!activityNameError(destIndex, actIndex)"
+                    [ngModel]="activity.name"
+                    [name]="'actName' + destIndex + '-' + actIndex"
+                    (ngModelChange)="patchActivity(destIndex, actIndex, { name: $event })"
+                    (blur)="markTouched('a' + destIndex + '.' + actIndex + '.name')"
+                  />
+                  @if (activityNameError(destIndex, actIndex); as error) {
+                    <p class="field-error" role="alert">{{ error }}</p>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="planner-ghost-btn activity-remove"
+                  [attr.aria-label]="'Remove ' + (activity.name || 'this activity')"
+                  (click)="removeActivity(destIndex, actIndex)"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <input
+                type="text"
+                class="activity-desc"
+                placeholder="Notes (optional)"
+                [ngModel]="activity.description"
+                [name]="'actDesc' + destIndex + '-' + actIndex"
+                (ngModelChange)="patchActivity(destIndex, actIndex, { description: $event })"
+              />
+
+              <div class="field">
+                <div class="activity-times">
+                  <label>
+                    <span>From</span>
+                    <input
+                      type="datetime-local"
+                      [class.invalid]="!!activityTimeError(destIndex, actIndex)"
+                      [ngModel]="activity.startsAt"
+                      [name]="'actStart' + destIndex + '-' + actIndex"
+                      (ngModelChange)="patchActivity(destIndex, actIndex, { startsAt: $event })"
+                      (blur)="markTouched('a' + destIndex + '.' + actIndex + '.time')"
+                    />
+                  </label>
+                  <label>
+                    <span>To (optional)</span>
+                    <input
+                      type="datetime-local"
+                      [class.invalid]="!!activityTimeError(destIndex, actIndex)"
+                      [ngModel]="activity.endsAt"
+                      [name]="'actEnd' + destIndex + '-' + actIndex"
+                      (ngModelChange)="patchActivity(destIndex, actIndex, { endsAt: $event })"
+                      (blur)="markTouched('a' + destIndex + '.' + actIndex + '.time')"
+                    />
+                  </label>
+                </div>
+                @if (activityTimeError(destIndex, actIndex); as error) {
+                  <p class="field-error" role="alert">{{ error }}</p>
+                }
+              </div>
+            </li>
+          } @empty {
+            <li class="activity-empty">Nothing planned here yet.</li>
+          }
+        </ul>
+
+        <button type="button" class="planner-ghost-btn" (click)="addActivity(destIndex)">+ Add activity</button>
+      </section>
+    } @empty {
+      <p class="planner-empty">No destinations yet. Add the first place you're going.</p>
+    }
+
+    }
+
+    @if (editing()) {
+      <button type="button" class="planner-secondary-btn" (click)="addDestination()">+ Add destination</button>
+    }
+
+    <footer class="planner-footer">
+      @if (editing()) {
+        <button type="button" class="planner-primary-btn" [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'Saving…' : '💾 Save trip' }}
+        </button>
+      } @else {
+        <button type="button" class="planner-primary-btn" (click)="startEditing()">✏️ Edit trip</button>
+      }
+
+      <div class="export-wrap">
+        <button type="button" class="planner-ghost-btn" (click)="exportOpen.set(!exportOpen())">
+          ⬇️ Export as…
+        </button>
+        @if (exportOpen()) {
+          <div class="export-menu" role="menu">
+            <button type="button" role="menuitem" (click)="exportCsv()">📊 Excel (CSV)</button>
+            <button type="button" role="menuitem" (click)="exportPdf()">📄 PDF table</button>
+          </div>
+        }
+      </div>
+
+      @if (confirmingDelete()) {
+        <span class="planner-confirm">
+          Delete this whole trip?
+          <button type="button" class="planner-danger-btn" [disabled]="deleting()" (click)="deleteTrip()">
+            {{ deleting() ? 'Deleting…' : 'Yes, delete' }}
+          </button>
+          <button type="button" class="planner-ghost-btn" (click)="confirmingDelete.set(false)">Cancel</button>
+        </span>
+      } @else {
+        <button type="button" class="planner-ghost-btn" (click)="confirmingDelete.set(true)">🗑️ Delete trip</button>
+      }
+    </footer>
+  }
+</div>

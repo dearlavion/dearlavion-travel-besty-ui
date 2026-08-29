@@ -1,0 +1,54 @@
+<div class="planner-page">
+  <section class="planner-head">
+    <div>
+      <h1>Travel Planner</h1>
+      <p class="planner-note">Plan a trip: where you're going, when, and what you'll do there.</p>
+    </div>
+  </section>
+
+  <form class="planner-create" (ngSubmit)="create()">
+    <input
+      type="text"
+      name="newName"
+      class="planner-input"
+      placeholder="Name your trip — e.g. Thailand 2026"
+      maxlength="80"
+      [ngModel]="newName()"
+      (ngModelChange)="newName.set($event)"
+    />
+    <button type="submit" class="planner-primary-btn" [disabled]="!newName().trim() || creating()">
+      {{ creating() ? 'Creating…' : 'Create trip' }}
+    </button>
+  </form>
+
+  @if (!loaded()) {
+    <p class="planner-empty">Loading your trips…</p>
+  } @else if (plans().length === 0) {
+    <p class="planner-empty">No trips yet. Name one above to get started.</p>
+  } @else {
+    <ul class="planner-list">
+      @for (plan of plans(); track plan.id) {
+        <li class="planner-card">
+          <a [routerLink]="['/planner', plan.id]" class="planner-card-main">
+            <span class="planner-card-name">{{ plan.name }}</span>
+            <span class="planner-card-meta">
+              {{ dateRange(plan) }}
+              · {{ plan.destinations.length }} {{ plan.destinations.length === 1 ? 'destination' : 'destinations' }}
+              · {{ activityCount(plan) }} {{ activityCount(plan) === 1 ? 'activity' : 'activities' }}
+            </span>
+          </a>
+
+          @if (confirmingDeleteId() === plan.id) {
+            <span class="planner-confirm">
+              Delete this trip?
+              <button type="button" class="planner-danger-btn" (click)="remove(plan)">Yes, delete</button>
+              <button type="button" class="planner-ghost-btn" (click)="confirmingDeleteId.set(null)">Cancel</button>
+            </span>
+          } @else {
+            <button type="button" class="planner-ghost-btn" (click)="confirmingDeleteId.set(plan.id)">Delete</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
