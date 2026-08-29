@@ -48,7 +48,7 @@ export class TravelPlannerListComponent {
       next: (created) => {
         this.creating.set(false);
         this.naming.set(false);
-        this.router.navigate(['/planner', created.id]);
+        this.router.navigate(['/planner', 'itinerary', created.id]);
       },
       // The backend rejects a duplicate name with a usable message — kept in the popup so the name
       // can be corrected there, rather than toasted after the modal has closed.

@@ -1,7 +1,8 @@
 <div class="planner-page">
   <section class="planner-head">
     <div>
-      <h1>Travel Planner</h1>
+      <a routerLink="/planner" class="planner-back">← Travel Planner</a>
+      <h1>Travel Itinerary</h1>
       <p class="planner-note">Plan a trip: where you're going, when, and what you'll do there.</p>
     </div>
   </section>
@@ -27,7 +28,7 @@
     <ul class="planner-list">
       @for (plan of plans(); track plan.id) {
         <li class="planner-card">
-          <a [routerLink]="['/planner', plan.id]" class="planner-card-main">
+          <a [routerLink]="['/planner', 'itinerary', plan.id]" class="planner-card-main">
             <span class="planner-card-name">{{ plan.name }}</span>
             <span class="planner-card-meta">
               {{ dateRange(plan) }}

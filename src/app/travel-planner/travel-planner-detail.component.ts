@@ -319,7 +319,7 @@ export class TravelPlannerDetailComponent {
         // Straight back to the list — staying on a page whose trip no longer exists would just
         // render the "doesn't exist, or isn't yours" state.
         this.toast.show('Trip deleted');
-        this.router.navigate(['/planner']);
+        this.router.navigate(['/planner', 'itinerary']);
       },
       error: () => {
         this.deleting.set(false);
@@ -329,7 +329,7 @@ export class TravelPlannerDetailComponent {
   }
 
   protected browseTrips(): void {
-    this.router.navigate(['/planner']);
+    this.router.navigate(['/planner', 'itinerary']);
   }
 
   protected startNewTrip(): void {
@@ -353,7 +353,7 @@ export class TravelPlannerDetailComponent {
       next: (created) => {
         this.creating.set(false);
         this.namingNewTrip.set(false);
-        this.router.navigate(['/planner', created.id]);
+        this.router.navigate(['/planner', 'itinerary', created.id]);
       },
       // Kept in the popup rather than toasted: the modal stays open so the name can be corrected.
       error: (e) => {

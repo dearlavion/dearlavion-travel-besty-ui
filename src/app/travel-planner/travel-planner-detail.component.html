@@ -1,7 +1,7 @@
 <div class="planner-page">
   @if (notFound()) {
     <p class="planner-empty">That trip doesn't exist, or isn't yours.</p>
-    <a routerLink="/planner" class="planner-ghost-btn">Back to trips</a>
+    <a routerLink="/planner/itinerary" class="planner-ghost-btn">Back to trips</a>
   } @else if (!loaded()) {
     <p class="planner-empty">Loading…</p>
   } @else {

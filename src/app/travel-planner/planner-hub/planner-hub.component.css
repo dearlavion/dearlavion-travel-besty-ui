@@ -1,0 +1,76 @@
+.hub-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+.hub-head {
+  margin-bottom: 2rem;
+}
+
+.hub-eyebrow {
+  margin: 0 0 0.25rem;
+  color: #6b6357;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.hub-title {
+  margin: 0;
+  font-size: 1.9rem;
+}
+
+/* Two equal choices, so neither reads as the default. Collapses to one column on narrow screens. */
+.hub-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.hub-card {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 1.6rem 1.4rem;
+  border-radius: 18px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.hub-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09);
+}
+
+/* The same tints the kit cards and destination cards use, so the section stays one family. */
+.hub-card-kits {
+  background: var(--tint-marigold, #fbeedc);
+}
+
+.hub-card-itinerary {
+  background: var(--tint-blue, #e2f1fa);
+}
+
+.hub-icon {
+  font-size: 1.8rem;
+}
+
+.hub-card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.hub-card-sub {
+  color: #5f5850;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.hub-card-go {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
