@@ -315,15 +315,7 @@
   flex-wrap: wrap;
 }
 
-.planner-create-inline {
-  margin-bottom: 0.35rem;
-}
 
-.planner-hint {
-  margin: 0 0 1rem;
-  color: #8a8a8a;
-  font-size: 0.85rem;
-}
 
 /* A field owns its own error, so the message lands under the control it's about rather than in a
    banner the user has to map back to a row. */
@@ -481,4 +473,8 @@
 
 .export-menu button:hover {
   background: var(--tint-cream, #fdf7ee);
+}
+
+.planner-create-btn {
+  margin-bottom: 1.5rem;
 }

@@ -1,47 +1,60 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ToastService } from '../common/toast/toast.service';
 import { TravelPlan, TravelPlannerService } from './travel-planner.service';
+import { TripNamePopupComponent } from './trip-name-popup/trip-name-popup.component';
 
 /** The user's trips: create, open, delete. Editing a trip's contents lives on the detail page. */
 @Component({
   selector: 'app-travel-planner-list',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TripNamePopupComponent],
   templateUrl: './travel-planner-list.component.html',
   styleUrl: './travel-planner.component.css',
 })
 export class TravelPlannerListComponent {
   private readonly planner = inject(TravelPlannerService);
   private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
 
   protected readonly plans = this.planner.plans;
   protected readonly loaded = this.planner.loaded;
-  protected readonly newName = signal('');
+  protected readonly naming = signal(false);
   protected readonly creating = signal(false);
+  protected readonly createError = signal<string | null>(null);
   protected readonly confirmingDeleteId = signal<string | null>(null);
 
   constructor() {
     this.planner.load().subscribe({ error: () => this.loaded.set(true) });
   }
 
-  protected create(): void {
-    const name = this.newName().trim();
-    if (!name || this.creating()) return;
+  protected startNaming(): void {
+    this.createError.set(null);
+    this.naming.set(true);
+  }
 
+  protected cancelNaming(): void {
+    this.naming.set(false);
+    this.createError.set(null);
+  }
+
+  protected create(name: string): void {
+    if (this.creating()) return;
     this.creating.set(true);
+    this.createError.set(null);
     this.planner.create({ name, destinations: [] }).subscribe({
-      next: () => {
+      // Straight into the new trip, since naming it is only the first step of planning it.
+      next: (created) => {
         this.creating.set(false);
-        this.newName.set('');
-        this.toast.show(`"${name}" created`);
+        this.naming.set(false);
+        this.router.navigate(['/planner', created.id]);
       },
-      // The backend rejects a duplicate name with a usable message — show it rather than a generic
-      // failure, since "you already have a trip named X" is the whole point of the rule.
+      // The backend rejects a duplicate name with a usable message — kept in the popup so the name
+      // can be corrected there, rather than toasted after the modal has closed.
       error: (e) => {
         this.creating.set(false);
-        this.toast.error(e?.error?.message ?? 'Could not create the trip');
+        this.createError.set(e?.error?.message ?? 'Could not create the trip');
       },
     });
   }

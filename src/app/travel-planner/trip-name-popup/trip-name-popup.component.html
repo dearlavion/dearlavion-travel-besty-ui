@@ -1,0 +1,30 @@
+<div class="overlay-backdrop" (click)="onBackdropClick($event)">
+  <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="trip-name-title">
+    <p class="overlay-title" id="trip-name-title">Name your trip</p>
+    <p class="overlay-sub">Give it something you'll recognise later — you can rename it any time.</p>
+
+    <form (ngSubmit)="confirm()">
+      <input
+        type="text"
+        class="name-input"
+        name="tripName"
+        maxlength="80"
+        placeholder="e.g. Thailand 2026"
+        autofocus
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+      />
+
+      @if (error) {
+        <p class="name-error" role="alert">{{ error }}</p>
+      }
+
+      <div class="overlay-actions">
+        <button type="submit" class="confirm-btn" [disabled]="!name().trim() || saving">
+          {{ saving ? 'Saving…' : 'Save' }}
+        </button>
+        <button type="button" class="cancel-btn" [disabled]="saving" (click)="cancelled.emit()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

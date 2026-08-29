@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ToastService } from '../common/toast/toast.service';
 import { PlannedActivity, PlannedDestination, TravelPlan, TravelPlannerService } from './travel-planner.service';
 import { downloadTripCsv, downloadTripPdf } from './travel-planner-export';
+import { TripNamePopupComponent } from './trip-name-popup/trip-name-popup.component';
 
 // The same tints the kit cards use (see my-kit.component.ts), so a trip looks like it belongs to
 // the rest of the app rather than introducing a second palette.
@@ -26,7 +27,7 @@ const DESTINATION_TINTS = [
 @Component({
   selector: 'app-travel-planner-detail',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TripNamePopupComponent],
   templateUrl: './travel-planner-detail.component.html',
   styleUrl: './travel-planner.component.css',
 })
@@ -48,8 +49,9 @@ export class TravelPlannerDetailComponent {
   // "Plan a new trip" without leaving for the list first — it needs a name up front, since the name
   // is the one field that must be unique.
   protected readonly namingNewTrip = signal(false);
-  protected readonly newTripName = signal('');
   protected readonly creating = signal(false);
+  /** Surfaced inside the popup, so a duplicate name is answered where it was typed. */
+  protected readonly createError = signal<string | null>(null);
   protected readonly confirmingDelete = signal(false);
   // Opens read-only: a saved trip is usually something you're consulting, not editing, and a page
   // full of live inputs invites accidental changes when you only meant to look.
@@ -331,32 +333,32 @@ export class TravelPlannerDetailComponent {
   }
 
   protected startNewTrip(): void {
+    this.createError.set(null);
     this.namingNewTrip.set(true);
-    this.newTripName.set('');
   }
 
   protected cancelNewTrip(): void {
     this.namingNewTrip.set(false);
-    this.newTripName.set('');
+    this.createError.set(null);
   }
 
   /** Creates the trip and opens it, so "plan a new trip" lands somewhere useful rather than back
    *  on the list with one more row. Unsaved edits to the current trip are left behind — see the
    *  warning shown alongside the button. */
-  protected createNewTrip(): void {
-    const name = this.newTripName().trim();
-    if (!name || this.creating()) return;
-
+  protected createNewTrip(name: string): void {
+    if (this.creating()) return;
     this.creating.set(true);
+    this.createError.set(null);
     this.planner.create({ name, destinations: [] }).subscribe({
       next: (created) => {
         this.creating.set(false);
         this.namingNewTrip.set(false);
         this.router.navigate(['/planner', created.id]);
       },
+      // Kept in the popup rather than toasted: the modal stays open so the name can be corrected.
       error: (e) => {
         this.creating.set(false);
-        this.toast.error(e?.error?.message ?? 'Could not create the trip');
+        this.createError.set(e?.error?.message ?? 'Could not create the trip');
       },
     });
   }

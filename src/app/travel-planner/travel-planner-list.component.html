@@ -6,20 +6,18 @@
     </div>
   </section>
 
-  <form class="planner-create" (ngSubmit)="create()">
-    <input
-      type="text"
-      name="newName"
-      class="planner-input"
-      placeholder="Name your trip — e.g. Thailand 2026"
-      maxlength="80"
-      [ngModel]="newName()"
-      (ngModelChange)="newName.set($event)"
+  <button type="button" class="planner-primary-btn planner-create-btn" (click)="startNaming()">
+    ✈️ Plan a new trip
+  </button>
+
+  @if (naming()) {
+    <app-trip-name-popup
+      [error]="createError()"
+      [saving]="creating()"
+      (confirmed)="create($event)"
+      (cancelled)="cancelNaming()"
     />
-    <button type="submit" class="planner-primary-btn" [disabled]="!newName().trim() || creating()">
-      {{ creating() ? 'Creating…' : 'Create trip' }}
-    </button>
-  </form>
+  }
 
   @if (!loaded()) {
     <p class="planner-empty">Loading your trips…</p>

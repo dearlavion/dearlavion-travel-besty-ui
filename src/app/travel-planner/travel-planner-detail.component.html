@@ -33,22 +33,12 @@
     </section>
 
     @if (namingNewTrip()) {
-      <form class="planner-create planner-create-inline" (ngSubmit)="createNewTrip()">
-        <input
-          type="text"
-          name="newTripName"
-          class="planner-input"
-          placeholder="Name your next trip — e.g. Japan 2027"
-          maxlength="80"
-          [ngModel]="newTripName()"
-          (ngModelChange)="newTripName.set($event)"
-        />
-        <button type="submit" class="planner-primary-btn" [disabled]="!newTripName().trim() || creating()">
-          {{ creating() ? 'Creating…' : 'Create and open' }}
-        </button>
-        <button type="button" class="planner-ghost-btn" (click)="cancelNewTrip()">Cancel</button>
-      </form>
-      <p class="planner-hint">Opening a new trip leaves this one — save first if you've made changes.</p>
+      <app-trip-name-popup
+        [error]="createError()"
+        [saving]="creating()"
+        (confirmed)="createNewTrip($event)"
+        (cancelled)="cancelNewTrip()"
+      />
     }
 
     @if (!editing()) {
@@ -220,8 +210,6 @@
         <button type="button" class="planner-primary-btn" [disabled]="saving()" (click)="save()">
           {{ saving() ? 'Saving…' : '💾 Save trip' }}
         </button>
-      } @else {
-        <button type="button" class="planner-primary-btn" (click)="startEditing()">✏️ Edit trip</button>
       }
 
       <div class="export-wrap">
