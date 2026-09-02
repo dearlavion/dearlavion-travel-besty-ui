@@ -35,10 +35,32 @@ export interface TripAnswers {
   gender?: Gender; // soft-boosts products tagged for this gender (see scoreProduct)
 }
 
+/** One product chosen under a kit item; productItemId names the exact SKU when one was picked. */
+export interface KitProduct {
+  productId: string;
+  productItemId?: string;
+}
+
 export interface KitItem {
   label: string;
-  productId: string;
+  /**
+   * Products under this item. Saved kits always come back in this shape — the backend normalises
+   * older single-product documents on read.
+   */
+  products?: KitProduct[];
+  /**
+   * The survey and Popular Kits still produce one product per line and set these directly, rather
+   * than being rewritten to build a list for a single entry. Read through kitItemProducts() so a
+   * caller never has to know which of the two it is holding.
+   */
+  productId?: string;
   productItemId?: string; // the specific sized/variant SKU the engine matched to the trip
+}
+
+/** The products of an item, whichever shape it arrived in. */
+export function kitItemProducts(item: KitItem): KitProduct[] {
+  if (item.products?.length) return item.products;
+  return item.productId ? [{ productId: item.productId, productItemId: item.productItemId }] : [];
 }
 
 

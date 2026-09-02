@@ -37,6 +37,7 @@ import { TrackPackagesComponent } from './profile/track-packages/track-packages.
 import { TrackPackageDetailComponent } from './profile/track-packages/order-detail/track-package-detail.component';
 import { AddPaymentComponent } from './checkout/add-payment/add-payment.component';
 import { requireLoginGuard } from './auth/require-login.guard';
+import { KitEditorComponent } from './travel-planner/kit-editor/kit-editor.component';
 import { PlannerHubComponent } from './travel-planner/planner-hub/planner-hub.component';
 import { TravelPlannerDetailComponent } from './travel-planner/travel-planner-detail.component';
 import { TravelPlannerListComponent } from './travel-planner/travel-planner-list.component';
@@ -58,6 +59,7 @@ export const routes: Routes = [
   { path: 'planner', component: PlannerHubComponent, canActivate: [requireLoginGuard], pathMatch: 'full' },
   // Kits reuse the saved-kits page rather than a second implementation of the same list.
   { path: 'planner/kits', component: MyCollectionComponent, canActivate: [requireLoginGuard] },
+  { path: 'planner/kits/:id', component: KitEditorComponent, canActivate: [requireLoginGuard] },
   { path: 'planner/itinerary', component: TravelPlannerListComponent, canActivate: [requireLoginGuard] },
   { path: 'planner/itinerary/:id', component: TravelPlannerDetailComponent, canActivate: [requireLoginGuard] },
   // Earlier links (and anything already bookmarked) still resolve.

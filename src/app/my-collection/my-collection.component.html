@@ -6,10 +6,24 @@
       <p class="collection-count">
         {{ kits().length }} kit{{ kits().length !== 1 ? 's' : '' }} saved
       </p>
+      <button type="button" class="collection-create-btn" (click)="startNaming()">✨ Build a kit</button>
     </div>
 
+    <input
+      type="search"
+      class="collection-search"
+      name="kitSearch"
+      placeholder="Search kits or what's in them…"
+      [ngModel]="search()"
+      (ngModelChange)="setSearch($event)"
+    />
+
+    @if (filtered().length === 0) {
+      <p class="collection-no-results">No kits match “{{ search() }}”.</p>
+    }
+
     <div class="collection-list">
-      @for (saved of kits(); track saved.id) {
+      @for (saved of pagedKits(); track saved.id) {
         <div class="collection-card">
           <a class="collection-info" [routerLink]="['/profile/collection', saved.id]">
             <span class="collection-name">{{ saved.name }}</span>
@@ -18,6 +32,7 @@
             </span>
           </a>
           <div class="collection-actions">
+            <button type="button" class="collection-edit-btn" (click)="editKit(saved)">Edit</button>
             @if (confirmingDeleteId() === saved.id) {
               <span class="confirm-row">
                 Delete?
@@ -39,12 +54,35 @@
         </div>
       }
     </div>
+
+    @if (totalPages() > 1) {
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        (pageChange)="goToPage($event)"
+      />
+    }
   </div>
 } @else {
   <div class="empty-state">
     <p class="empty-icon">🧳</p>
     <h1>Your collection is empty.</h1>
-    <p>Build a kit and save it under a custom name to keep it here for next time.</p>
-    <a routerLink="/travel" class="empty-btn">Take the Quiz</a>
+    <p>Take the quiz to have one built for you, or start one yourself and pick the products.</p>
+    <div class="empty-actions">
+      <a routerLink="/travel" class="empty-btn">Take the Quiz</a>
+      <button type="button" class="empty-btn empty-btn-secondary" (click)="startNaming()">Build a kit</button>
+    </div>
   </div>
+}
+
+@if (naming()) {
+  <app-trip-name-popup
+    title="Name your kit"
+    subtitle="You'll pick what goes in it next."
+    placeholder="e.g. Toiletry Kit"
+    [error]="createError()"
+    [saving]="creating()"
+    (confirmed)="createKit($event)"
+    (cancelled)="cancelNaming()"
+  />
 }

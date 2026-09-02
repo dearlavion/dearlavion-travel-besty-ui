@@ -69,7 +69,7 @@
                     <div class="mini-product">
                       <div class="mini-image" [style.background]="getProductTint(product)">
                         @if (product.image) {
-                          <img [src]="product.image" [alt]="product.name" class="mini-photo" />
+                          <img appImgFallback [src]="product.image" [alt]="product.name" class="mini-photo" />
                         } @else {
                           <span>{{ product.icon }}</span>
                         }

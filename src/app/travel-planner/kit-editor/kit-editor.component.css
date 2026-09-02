@@ -1,0 +1,70 @@
+/* The editor deliberately shares the itinerary's styles — same section, same shapes. Only what's
+   specific to picking products lives here. */
+@import '../travel-planner.component.css';
+
+.kit-product {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.kit-product .view-activity-name {
+  flex: 1 1 auto;
+}
+
+.kit-product-remove {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.55rem;
+  line-height: 1;
+}
+
+.picker {
+  margin-top: 0.6rem;
+  padding: 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.picker-results {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  /* Capped so a long catalogue doesn't push the save button off the page. */
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.picker-result {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.picker-result:hover {
+  background: var(--tint-cream, #fdf7ee);
+}
+
+.picker-name {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.picker-meta {
+  color: #6b6357;
+  font-size: 0.82rem;
+}
+
+/* Groups the toggle button with the panel it opens, so a click on either is "inside" as far as
+   the document listener is concerned. */
+.picker-zone {
+  position: relative;
+}

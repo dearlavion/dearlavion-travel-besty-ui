@@ -1,0 +1,150 @@
+<div class="planner-page">
+  @if (notFound()) {
+    <p class="planner-empty">That kit doesn't exist, or isn't yours.</p>
+    <a routerLink="/planner/kits" class="planner-ghost-btn">Back to kits</a>
+  } @else if (!loaded()) {
+    <p class="planner-empty">Loading…</p>
+  } @else {
+    <section class="planner-head">
+      <div class="planner-head-text">
+        <div class="planner-actions">
+          @if (editing()) {
+            <button type="button" class="planner-ghost-btn" (click)="cancelEditing()">← Done editing</button>
+          } @else {
+            <button type="button" class="planner-primary-btn" (click)="startEditing()">✏️ Edit kit</button>
+          }
+          <button type="button" class="planner-ghost-btn" (click)="browseKits()">🧳 Browse kits</button>
+        </div>
+
+        @if (editing()) {
+          <input
+            type="text"
+            name="kitName"
+            class="planner-title-input"
+            maxlength="80"
+            aria-label="Kit name"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+          />
+        } @else {
+          <h1 class="planner-title">{{ name() }}</h1>
+        }
+      </div>
+    </section>
+
+    @for (item of items(); track $index; let itemIndex = $index) {
+      <section class="destination-card" [style.background]="tintFor(itemIndex)">
+        <header class="destination-head">
+          @if (editing()) {
+            <div class="field">
+              <input
+                type="text"
+                class="destination-name"
+                placeholder="Item — e.g. Sun protection"
+                [ngModel]="item.label"
+                [name]="'itemName' + itemIndex"
+                (ngModelChange)="renameItem(itemIndex, $event)"
+              />
+            </div>
+            <button type="button" class="planner-ghost-btn" (click)="removeItem(itemIndex)">Remove</button>
+          } @else {
+            <h2 class="view-name">{{ item.label }}</h2>
+          }
+        </header>
+
+        <ul class="view-activities">
+          @for (product of productsOf(item); track $index; let productIndex = $index) {
+            <li class="view-activity kit-product">
+              @if (viewFor(product); as view) {
+                <span class="view-activity-name">{{ view.name }}</span>
+                <span class="view-activity-when">
+                  {{ view.brand ? view.brand + ' · ' : '' }}{{ view.sizeLabel || view.category }}
+                </span>
+              } @else {
+                <span class="view-activity-name">{{ product.productId }}</span>
+                <span class="view-activity-when">Not in the catalogue any more</span>
+              }
+              @if (editing()) {
+                <button
+                  type="button"
+                  class="planner-ghost-btn kit-product-remove"
+                  aria-label="Remove this product"
+                  (click)="removeProduct(itemIndex, productIndex)"
+                >
+                  ✕
+                </button>
+              }
+            </li>
+          } @empty {
+            <li class="view-activity-empty">Nothing picked for this item yet.</li>
+          }
+        </ul>
+
+        @if (editing()) {
+          <div class="picker-zone">
+          <button type="button" class="planner-ghost-btn" (click)="togglePicker(itemIndex)">
+            {{ pickerFor() === itemIndex ? 'Close' : '+ Add product' }}
+          </button>
+
+          @if (pickerFor() === itemIndex) {
+            <div class="picker">
+              <input
+                type="text"
+                class="planner-input"
+                placeholder="Search products…"
+                [ngModel]="pickerSearch()"
+                [name]="'pickerSearch' + itemIndex"
+                (ngModelChange)="pickerSearch.set($event)"
+              />
+              <ul class="picker-results">
+                @for (view of pickerResults(); track view.id) {
+                  <li>
+                    <button type="button" class="picker-result" (click)="addProduct(itemIndex, view)">
+                      <span class="picker-name">{{ view.name }}</span>
+                      <span class="picker-meta">
+                        {{ view.brand ? view.brand + ' · ' : '' }}{{ view.sizeLabel || view.category }}
+                      </span>
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="view-activity-empty">No products match that.</li>
+                }
+              </ul>
+            </div>
+          }
+          </div>
+        }
+      </section>
+    } @empty {
+      <p class="planner-empty">
+        @if (editing()) {
+          No items yet. Add the first thing you want to pack.
+        } @else {
+          This kit is empty — press Edit kit to add something.
+        }
+      </p>
+    }
+
+    @if (editing()) {
+      <button type="button" class="planner-secondary-btn" (click)="addItem()">+ Add item</button>
+    }
+
+    <footer class="planner-footer">
+      @if (editing()) {
+        <button type="button" class="planner-primary-btn" [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'Saving…' : '💾 Save kit' }}
+        </button>
+      }
+
+      @if (confirmingDelete()) {
+        <span class="planner-confirm">
+          Delete this whole kit?
+          <button type="button" class="planner-danger-btn" (click)="deleteKit()">Yes, delete</button>
+          <button type="button" class="planner-ghost-btn" (click)="confirmingDelete.set(false)">Cancel</button>
+        </span>
+      } @else {
+        <button type="button" class="planner-ghost-btn" (click)="confirmingDelete.set(true)">🗑️ Delete kit</button>
+      }
+    </footer>
+  }
+</div>

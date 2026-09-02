@@ -203,3 +203,61 @@
     justify-content: flex-end;
   }
 }
+
+/* Build-a-kit entry points. Pill shaped like .kit-action-btn on /my-kit, so the collection matches
+   the rest of the app rather than introducing another button shape. */
+.collection-create-btn,
+.collection-edit-btn,
+.empty-btn-secondary {
+  appearance: none;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: #16202e;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.collection-create-btn {
+  margin-top: 0.9rem;
+  background: var(--tint-violet, #efe7fb);
+  border-color: transparent;
+}
+
+.collection-edit-btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.collection-create-btn:hover,
+.collection-edit-btn:hover,
+.empty-btn-secondary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.empty-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.collection-search {
+  width: 100%;
+  max-width: 26rem;
+  margin: 0 0 1.25rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d8d8d8;
+  border-radius: 999px;
+  font: inherit;
+}
+
+.collection-no-results {
+  margin: 0 0 1rem;
+  color: #6b6b6b;
+}

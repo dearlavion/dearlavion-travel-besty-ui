@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { Observable, of, tap } from 'rxjs';
 import { BuiltKit } from '../travel/travel-kit.service';
 import { KitItem } from '../travel/kit-recommendation';
 import { AuthService } from '../auth/auth.service';
@@ -57,6 +58,30 @@ export class SavedKitsService {
         error: () => this.loaded.set(true),
       });
     }
+  }
+
+  /**
+   * Creates a kit and resolves with the stored entry, id included.
+   *
+   * <p>Separate from save() because that one is fire-and-forget and hands back a placeholder with an
+   * empty id — fine for a confirmation toast, useless when the caller needs to navigate straight
+   * into what it just created.
+   */
+  createKit(name: string, kit: BuiltKit): Observable<SavedKit> {
+    const cleanName = name.trim() || 'My kit';
+    if (!environment.useMockData) {
+      return this.http
+        .post<SavedKit>(API_BASE, { name: cleanName, kit })
+        .pipe(tap((created) => this.kits.update((list) => [created, ...list])));
+    }
+    return of(this.save(cleanName, kit));
+  }
+
+  /** As updateItems(), but reports success or failure so an editor can say which it was. */
+  saveKit(id: string, name: string, items: KitItem[]): Observable<SavedKit | null> {
+    this.update(id, { name, items });
+    if (environment.useMockData) return of(this.kits().find((k) => k.id === id) ?? null);
+    return this.http.patch<SavedKit>(`${API_BASE}/${id}`, { name, items });
   }
 
   save(name: string, kit: BuiltKit): SavedKit {

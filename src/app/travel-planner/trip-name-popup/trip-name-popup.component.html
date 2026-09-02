@@ -1,7 +1,7 @@
 <div class="overlay-backdrop" (click)="onBackdropClick($event)">
   <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="trip-name-title">
-    <p class="overlay-title" id="trip-name-title">Name your trip</p>
-    <p class="overlay-sub">Give it something you'll recognise later — you can rename it any time.</p>
+    <p class="overlay-title" id="trip-name-title">{{ title }}</p>
+    <p class="overlay-sub">{{ subtitle }}</p>
 
     <form (ngSubmit)="confirm()">
       <input
@@ -9,7 +9,7 @@
         class="name-input"
         name="tripName"
         maxlength="80"
-        placeholder="e.g. Thailand 2026"
+        [placeholder]="placeholder"
         autofocus
         [ngModel]="name()"
         (ngModelChange)="name.set($event)"

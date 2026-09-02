@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable, Subject, of } from 'rxjs';
 import { TravelKitService, BuiltKit } from '../travel/travel-kit.service';
-import { KitItem } from '../travel/kit-recommendation';
+import { KitItem, kitItemProducts } from '../travel/kit-recommendation';
 import { PopularKitsService } from '../admin/popular-kits/popular-kits.service';
 import { buildKitFromPopularKit } from '../travel/popular-kit-view';
 import { getProductTint, Product } from '../shop/product-catalog';
@@ -24,6 +24,7 @@ import { ToastService } from '../common/toast/toast.service';
 import { MasterDataService } from '../common/master-data/master-data.service';
 import { KitEmailService } from './kit-email.service';
 import { environment } from '../../environments/environment';
+import { ImgFallbackDirective } from '../common/img-fallback/img-fallback.directive';
 
 interface DisplayItem {
   label: string;
@@ -66,7 +67,7 @@ const RELATED_LOOKUP_LIMIT = 20;
 @Component({
   selector: 'app-my-kit',
   standalone: true,
-  imports: [
+  imports: [ImgFallbackDirective, 
     RouterLink,
     PricePipe,
     FormsModule,
@@ -240,7 +241,7 @@ export class MyKitComponent {
     // iterate) still gets the catalog fetched for this picker.
     this.catalog.ensureAllLoaded();
     const term = this.addItemSearch().trim().toLowerCase();
-    const inKit = new Set(this.effectiveItems().map((i) => i.productId));
+    const inKit = new Set(this.effectiveItems().flatMap((i) => kitItemProducts(i).map((p) => p.productId)));
     const list = this.catalog.products().filter((p) => p.active && !inKit.has(p.id));
     if (!term) return list.slice(0, 20);
     return list
@@ -250,13 +251,16 @@ export class MyKitComponent {
 
   protected readonly displayItems = computed<DisplayItem[]>(() => {
     return this.effectiveItems().map((item, index) => {
-      const primary = this.catalog.getById(item.productId);
+      // An item may hold several products. The card leads with the first — for survey and popular
+      // kits that is the only one, and for a hand-built item it is the one the user picked first.
+      const [firstProduct] = kitItemProducts(item);
+      const primary = firstProduct ? this.catalog.getById(firstProduct.productId) : undefined;
       const related = primary ? this.catalog.getRelated(primary, RELATED_LOOKUP_LIMIT) : [];
       // The recommendation engine already picked the trip-appropriate SKU (size/variant) for the
       // primary suggestion — use it when it resolves, so "Add to Cart" adds that exact size; fall
       // back to the product's default item otherwise. Related products resolve to their defaults.
       const primaryItem =
-        (item.productItemId ? this.productItems.getById(item.productItemId) : undefined) ??
+        (firstProduct?.productItemId ? this.productItems.getById(firstProduct.productItemId) : undefined) ??
         (primary ? this.productItems.getDefault(primary.id) : undefined);
       const relatedItems = related.map((p) => this.productItems.getDefault(p.id));
       const seen = new Set<string>();
@@ -266,7 +270,7 @@ export class MyKitComponent {
       const suggestions = resolved.slice(0, MAX_SUGGESTIONS);
       return {
         label: item.label,
-        productId: item.productId,
+        productId: firstProduct?.productId ?? '',
         // First bucket only: a product may sit in several, but a packing list files it under one.
         kitCategory: primary?.kitCategories?.[0] ?? null,
         suggestions,
@@ -335,7 +339,9 @@ export class MyKitComponent {
 
   protected removeItem(productId: string): void {
     if (!this.isSavedKit()) return;
-    this.draftItems.set(this.effectiveItems().filter((i) => i.productId !== productId));
+    this.draftItems.set(
+      this.effectiveItems().filter((i) => !kitItemProducts(i).some((p) => p.productId === productId)),
+    );
   }
 
   protected toggleAddItem(): void {
@@ -345,7 +351,10 @@ export class MyKitComponent {
 
   protected addItem(product: Product): void {
     if (!this.isSavedKit()) return;
-    this.draftItems.set([...this.effectiveItems(), { label: product.name, productId: product.id }]);
+    this.draftItems.set([
+      ...this.effectiveItems(),
+      { label: product.name, products: [{ productId: product.id }] },
+    ]);
     this.addItemSearch.set('');
   }
 
