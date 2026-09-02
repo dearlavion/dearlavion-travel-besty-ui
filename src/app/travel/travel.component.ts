@@ -114,6 +114,13 @@ export class TravelComponent {
   protected readonly step = signal(0);
   protected readonly totalSteps = TOTAL_STEPS;
 
+  // Decorative only — one <span> per wire ring rendered down the album's bound edge.
+  protected readonly albumRings = Array.from({ length: 6 });
+
+  // Which way the last page turn went, so the scrapbook page can slide in from the correct side
+  // (forward pages settle in from the right, Back pulls the previous page back from the left).
+  protected readonly lastDir = signal<'fwd' | 'back'>('fwd');
+
   // The 8 question cards' order — admin-configurable via Kit Settings' drag-and-drop (see
   // MasterDataService.typeOrder), so reordering sections there directly changes which question the
   // survey asks first. Reveal (the 9th/last card) isn't part of this — it always comes last.
@@ -440,11 +447,13 @@ export class TravelComponent {
   protected goNext(): void {
     if (this.step() >= this.totalSteps - 1) return;
     if (!this.canAdvanceFromStep()) return;
+    this.lastDir.set('fwd');
     this.step.update((s) => s + 1);
   }
 
   protected goBack(): void {
     if (this.step() > 0) {
+      this.lastDir.set('back');
       this.step.update((s) => s - 1);
     }
   }

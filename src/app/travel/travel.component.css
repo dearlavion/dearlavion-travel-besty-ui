@@ -1,5 +1,11 @@
 :host {
   display: block;
+
+  /* Minimalist scrapbook palette — flat, mostly white, muted mauve mat. */
+  --page-paper: #ffffff;
+  --album-mat: #e7d4da;
+  --tape-tint: rgba(190, 168, 174, 0.22);
+  --hairline: rgba(58, 46, 46, 0.08);
 }
 
 .page-head {
@@ -30,11 +36,18 @@
   margin-top: 10px;
 }
 
+/* ── The album ──────────────────────────────────────────────────────────────────────────────────
+   .carousel-outer is the flat mauve mat; .carousel-track holds the white pages; .album-rings is a
+   row of thin wire binder rings straddling the bound (left) edge. */
 .carousel-outer {
-  max-width: 760px;
+  max-width: 820px;
   margin: 0 auto;
-  padding: 0 32px 60px;
+  padding: 28px 30px 30px 70px;
   position: relative;
+  isolation: isolate;
+  background: var(--album-mat);
+  border-radius: 22px;
+  box-shadow: 0 22px 54px -34px rgba(58, 46, 46, 0.32);
 }
 
 .carousel-track {
@@ -47,20 +60,60 @@
   height: 620px;
 }
 
+/* Thin wire ring binding. */
+.album-rings {
+  position: absolute;
+  left: 50px;
+  top: 30px;
+  bottom: 30px;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Hairline down the bound edge. */
+.album-rings::before {
+  content: '';
+  position: absolute;
+  left: calc(50% + 10px);
+  top: -30px;
+  bottom: -30px;
+  width: 1px;
+  background: var(--hairline);
+}
+
+.ring {
+  width: 38px;
+  height: 19px;
+  border-radius: 999px;
+  border: 2px solid #c4bec2;
+  border-top-color: #d9d4d7;
+  border-bottom-color: #aba4a9;
+  background: transparent;
+}
+
+/* ── Pages ──────────────────────────────────────────────────────────────────────────────────── */
 .card {
   position: absolute;
   inset: 0;
-  border-radius: 36px;
-  padding: 52px 48px;
+  border-radius: 2px 14px 14px 2px;
+  padding: 46px 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   opacity: 0;
-  transform: translateX(40px) scale(0.98);
+  /* Forward pages settle in from the right; .dir-back flips this below. */
+  transform: translateX(56px);
   pointer-events: none;
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  background-color: var(--page-paper);
+  box-shadow: 0 18px 40px -30px rgba(58, 46, 46, 0.3);
   /* Safety net: whichever axis has the most admin-added options (tiles/chips/bands), this keeps
      the Continue button reachable by scrolling the card itself rather than letting content spill
      past the fixed-height track — the .tiles/.activity-grid/.bands caps below handle it before
@@ -68,68 +121,118 @@
   overflow-y: auto;
 }
 
-.card.active {
+/* Barely-there bound-edge shadow. */
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(90deg, rgba(58, 46, 46, 0.05), transparent);
+  pointer-events: none;
+}
+
+.carousel-track .card.active {
   opacity: 1;
-  transform: translateX(0) scale(1);
+  transform: translateX(0);
   pointer-events: auto;
 }
 
-.card.cream {
-  background: var(--tint-cream);
+/* Back pulls the previous page in from the bound side instead. */
+.carousel-track.dir-back .card {
+  transform: translateX(-48px);
 }
-.card.green {
-  background: var(--tint-green);
-}
-.card.lav {
-  background: var(--tint-lavender);
-}
-.card.marigold {
-  background: var(--tint-marigold);
-}
-.card.pink {
-  background: var(--tint-pink);
+.carousel-track.dir-back .card.active {
+  transform: translateX(0);
 }
 
+/* Per-step tints, dialled almost to white so the album still reads as clean paper. */
+.card.cream {
+  background-color: #fffefb;
+}
+.card.green {
+  background-color: #fbfdf9;
+}
+.card.lav {
+  background-color: #fdfbfe;
+}
+.card.marigold {
+  background-color: #fffdf8;
+}
+.card.pink {
+  background-color: #fffcfc;
+}
+
+/* One pale strip of washi tape holding the section label. */
+.washi {
+  position: relative;
+  align-self: center;
+  margin-bottom: 22px;
+  padding: 5px 26px;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--color-ink);
+  background: var(--tape-tint);
+  transform: rotate(-0.8deg);
+  /* Ragged tape ends. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7px, #000 calc(100% - 7px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7px, #000 calc(100% - 7px), transparent 100%);
+}
+
+/* Quiet step counter, top-right. */
 .q-eyebrow {
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-coral-deep);
-  margin-bottom: 14px;
+  color: var(--color-ink-soft);
+  opacity: 0.6;
+  margin: 0;
 }
 
 .q-text {
   font-family: var(--font-heading);
   font-style: italic;
   font-weight: 400;
-  font-size: 26px;
+  font-size: 24px;
   color: var(--color-ink);
   max-width: 440px;
-  margin-bottom: 36px;
+  margin-bottom: 20px;
 }
 
 .tiles {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
   /* Caps growth as admin-added options pile up — scrolls internally instead of pushing the
      Continue button toward (or past) the card's bottom edge. Sized to exactly 2 full tile rows
-     (2 × ~112px + 14px gap + padding) so it never clips a row mid-tile before scrolling kicks in. */
-  max-height: 250px;
+     (2 × ~112px + gap + padding) so it never clips a row mid-tile before scrolling kicks in. */
+  max-height: 260px;
   overflow-y: auto;
-  padding: 4px; /* room for .tile's hover lift/shadow so scrolling doesn't clip it */
+  padding: 8px; /* room for each tile's hover lift + shadow so scrolling doesn't clip it */
 }
 
+/* Clean paper tiles — thin border, soft shadow, no tape or tilt. */
 .tile {
+  position: relative;
   width: 122px;
   background: #fff;
-  border-radius: 20px;
-  padding: 14px 10px 12px;
+  border-radius: 2px;
+  padding: 14px 10px 14px;
   cursor: pointer;
-  border: 2.5px solid transparent;
-  transition: all 0.2s ease;
+  border: 1px solid var(--hairline);
+  box-shadow: 0 4px 12px -8px rgba(58, 46, 46, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -138,13 +241,27 @@
 
 .tile:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 28px -16px rgba(58, 46, 46, 0.25);
+  box-shadow: 0 14px 26px -16px rgba(58, 46, 46, 0.25);
 }
 
-.tile.selected {
+.tile.selected,
+.tile.selected:hover {
+  transform: translateY(-3px);
   border-color: var(--color-coral);
-  background: #fff;
-  box-shadow: 0 16px 28px -16px rgba(227, 139, 78, 0.35);
+  box-shadow: 0 12px 22px -14px rgba(227, 139, 78, 0.4);
+}
+
+/* Small flat marker on the selected tile. */
+.tile.selected::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-coral);
+  border: 2px solid #fff;
 }
 
 .tile svg {
@@ -175,7 +292,7 @@
    instead of the shared dark ink, so the 4 fixed options still read as visually distinct. */
 .duration-tile {
   width: 128px;
-  padding: 12px 8px 10px;
+  padding: 12px 8px 12px;
   background: #fff;
 }
 
@@ -209,10 +326,11 @@
   display: none;
   align-items: center;
   gap: 16px;
-  margin-top: 26px;
+  margin-top: 24px;
   background: #fff;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
 }
 
 .counter-row.show {
@@ -232,19 +350,17 @@
 }
 
 .counter-val {
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-size: 17px;
-  min-width: 70px;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  min-width: 84px;
 }
 
-
 .continue-btn {
-  margin-top: 30px;
+  margin-top: 26px;
   background: var(--color-coral);
   color: #fff;
   border: none;
-  padding: 14px 32px;
+  padding: 13px 32px;
   border-radius: 999px;
   font-size: 15px;
   font-weight: 700;
@@ -253,6 +369,7 @@
   opacity: 0;
   pointer-events: none;
   transform: translateY(6px);
+  box-shadow: 0 10px 20px -14px rgba(227, 139, 78, 0.5);
 }
 
 .continue-btn.show {
@@ -263,20 +380,21 @@
 
 .continue-btn:hover {
   background: var(--color-coral-deep);
+  transform: translateY(-1px);
 }
 
 .progress {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-top: 24px;
+  gap: 9px;
+  margin-top: 22px;
 }
 
 .progress .dot {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--color-line);
+  background: rgba(58, 46, 46, 0.16);
   transition: all 0.3s ease;
 }
 
@@ -286,33 +404,37 @@
 
 .progress .dot.now {
   background: var(--color-coral);
-  width: 22px;
+  width: 20px;
   border-radius: 6px;
 }
 
+/* Page-turn buttons — clean white rounded squares tucked into the album's lower corners. */
 .nav-arrow {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  bottom: 44px;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
   background: #fff;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--hairline);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 24px -14px rgba(58, 46, 46, 0.25);
-  z-index: 5;
-  transition: opacity 0.2s ease;
+  box-shadow: 0 8px 18px -10px rgba(58, 46, 46, 0.28);
+  z-index: 7;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-arrow:hover {
+  transform: translateY(-2px);
 }
 
 .nav-arrow.back {
-  left: -4px;
+  left: 88px;
 }
 .nav-arrow.fwd {
-  right: -4px;
+  right: 24px;
 }
 .nav-arrow.hidden {
   opacity: 0;
@@ -338,9 +460,10 @@
 }
 
 .reveal-sub {
-  font-size: 14.5px;
+  font-family: var(--font-hand);
+  font-size: 19px;
   color: var(--color-ink-soft);
-  max-width: 340px;
+  max-width: 360px;
   margin-bottom: 10px;
 }
 
@@ -487,14 +610,101 @@
 }
 
 @media (max-width: 600px) {
+  /* On a phone the album is a compact little book, not a full-bleed panel: a gutter on both sides,
+     a smaller footprint, and a page height kept snug to its content so it never feels oversized. */
+  .carousel-outer {
+    margin: 0 26px;
+    padding: 14px 8px 16px 22px;
+    border-radius: 16px;
+  }
+  .album-rings {
+    left: 8px;
+    top: 18px;
+    bottom: 18px;
+    width: 30px;
+  }
+  .album-rings::before {
+    left: calc(50% + 6px);
+  }
+  .ring {
+    width: 26px;
+    height: 15px;
+  }
   .carousel-track {
-    height: 680px;
+    height: 450px;
   }
   .card {
-    padding: 36px 22px;
+    padding: 20px 12px 16px;
   }
   .q-text {
-    font-size: 21px;
+    font-size: 18px;
+    max-width: 260px;
+    margin-bottom: 10px;
+  }
+  .washi {
+    font-size: 15px;
+    padding: 3px 16px;
+    margin-bottom: 10px;
+    /* Wider fade so the tape ends dissolve at phone scale instead of reading as a grey block. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  }
+  .q-eyebrow {
+    top: 12px;
+    right: 12px;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+  .q-sub {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  /* Three tiles per row, sized to the narrowed card so the normal option set fits in two rows
+     without an internal scrollbar. The max-height still caps runaway admin-added sets. */
+  .tiles {
+    gap: 6px;
+    padding: 5px;
+    max-height: 210px;
+  }
+  .tile {
+    width: 78px;
+    padding: 8px 4px 9px;
+    gap: 5px;
+  }
+  .tile svg {
+    width: 34px;
+    height: 34px;
+  }
+  .tile-emoji {
+    width: 34px;
+    height: 34px;
+    font-size: 24px;
+  }
+  .tile-label {
+    font-size: 12px;
+  }
+  .continue-btn {
+    margin-top: 14px;
+    padding: 11px 26px;
+    font-size: 14px;
+  }
+  .reveal-title {
+    font-size: 23px;
+  }
+  .reveal-sub {
+    font-size: 16px;
+    max-width: 260px;
+  }
+  .reveal-count {
+    margin-bottom: 18px;
+  }
+  .reveal-btn {
+    padding: 13px 28px;
+    font-size: 14px;
+  }
+  .card.lav > svg {
+    width: 44px;
+    height: 44px;
   }
   .gallery-section {
     margin-top: 50px;
@@ -508,7 +718,7 @@
      label/subtext also need to shrink to keep each tile a single-line, single-row-pair fit. */
   .duration-tile {
     width: 118px;
-    padding: 8px 6px 6px;
+    padding: 8px 6px 8px;
   }
   .duration-tile svg {
     width: 28px;
@@ -524,9 +734,12 @@
 
 /* Activities step (multi-select chips) */
 .q-sub {
-  font-size: 13.5px;
-  color: var(--color-ink-soft, #6b6357);
-  margin: -6px 0 16px;
+  font-family: var(--font-hand);
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+  color: #a89996;
+  margin: -2px 0 16px;
   text-align: center;
 }
 
@@ -540,25 +753,26 @@
      Settings, so this scrolls internally instead of pushing the Continue button out of the card. */
   max-height: 220px;
   overflow-y: auto;
-  padding: 4px;
+  padding: 6px;
 }
 
+/* Thin outlined chips. */
 .activity-chip {
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
   color: #3a2e2e;
   background: #fff;
-  border: 1.8px solid rgba(58, 46, 46, 0.15);
-  border-radius: 999px;
+  border: 1px solid rgba(58, 46, 46, 0.16);
+  border-radius: 2px;
   padding: 9px 16px;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
 }
 
 .activity-chip:hover {
-  transform: translateY(-1px);
-  border-color: rgba(58, 46, 46, 0.35);
+  transform: translateY(-2px);
+  border-color: rgba(58, 46, 46, 0.32);
 }
 
 .activity-chip.selected {
@@ -575,11 +789,13 @@
      after the base .activity-chip rules (not in the earlier 600px block above) since they'd
      otherwise lose the cascade to those later-declared, equal-specificity base rules. */
   .activity-grid {
-    gap: 8px;
-    max-height: 260px;
+    gap: 7px;
+    /* A long taxonomy (e.g. 13 kit categories) still scrolls inside here rather than stretching
+       the page — same growth backstop as on desktop. */
+    max-height: 200px;
   }
   .activity-chip {
-    font-size: 12.5px;
-    padding: 7px 12px;
+    font-size: 12px;
+    padding: 6px 11px;
   }
 }

@@ -23,6 +23,8 @@
 
   --font-heading: 'Fraunces', serif;
   --font-body: 'Quicksand', sans-serif;
+  /* Handwritten accent — used for scrapbook-style captions on the travel kit builder. */
+  --font-hand: 'Caveat', 'Fraunces', cursive;
 
   color-scheme: light;
 }

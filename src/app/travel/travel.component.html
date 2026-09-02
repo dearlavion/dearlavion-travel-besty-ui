@@ -8,9 +8,17 @@
 </div>
 
 <div class="carousel-outer">
+  <!-- Ring-binder chrome: a stack of metal rings down the bound (left) edge of the album. Purely
+       decorative — the pages themselves carry all the interaction. -->
+  <div class="album-rings" aria-hidden="true">
+    @for (ring of albumRings; track $index) {
+      <span class="ring"></span>
+    }
+  </div>
+
   <div class="nav-arrow back" [class.hidden]="step() === 0" (click)="goBack()">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path d="M15 6l-6 6 6 6" stroke="#3A2E2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M15 6l-6 6 6 6" stroke="#3A2E2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </div>
   <!-- Shown per admin Kit Settings: multi-answer or optional questions need a way to move on;
@@ -22,13 +30,14 @@
     (click)="goNext()"
   >
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path d="M9 6l6 6-6 6" stroke="#3A2E2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M9 6l6 6-6 6" stroke="#3A2E2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </div>
 
-  <div class="carousel-track">
+  <div class="carousel-track" [class.dir-back]="lastDir() === 'back'">
     <!-- CARD 1: Destination (multi-select, at least one — or "All" — required) -->
     <div class="card cream" [class.active]="isActiveStep('destination')">
+      <div class="washi">Destinations</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">Where does your heart want to wander?</div>
       <div class="q-sub">Pick any that apply, or choose All.</div>
@@ -79,6 +88,7 @@
 
     <!-- CARD 2: Season -->
     <div class="card green" [class.active]="isActiveStep('season')">
+      <div class="washi">The Forecast</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">What will the sky look like when you get there?</div>
       <div class="tiles">
@@ -130,6 +140,7 @@
 
     <!-- CARD 3: Duration (fixed set of exactly 4 — admin can rename labels/subtext, not add/remove) -->
     <div class="card marigold" [class.active]="isActiveStep('duration')">
+      <div class="washi">Trip Length</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">How long will this chapter last?</div>
       <div class="tiles">
@@ -188,6 +199,7 @@
 
     <!-- CARD 4: Party -->
     <div class="card pink" [class.active]="isActiveStep('party')">
+      <div class="washi">The Crew</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">Who's coming along for the ride?</div>
       <div class="tiles">
@@ -230,6 +242,7 @@
 
     <!-- CARD 5: Transportation -->
     <div class="card cream" [class.active]="isActiveStep('transportation')">
+      <div class="washi">Getting There</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">How are you getting there?</div>
       <div class="tiles">
@@ -278,6 +291,7 @@
 
     <!-- CARD 6: Activities (multi-select, optional) -->
     <div class="card green" [class.active]="isActiveStep('activity')">
+      <div class="washi">The Plan</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">What will you be doing?</div>
       <div class="q-sub">Pick any that apply — it tailors your kit. Optional.</div>
@@ -298,6 +312,7 @@
 
     <!-- CARD 7: Kit Category priority (multi-select, at least one required) -->
     <div class="card marigold" [class.active]="isActiveStep('kitCategory')">
+      <div class="washi">Priorities</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">What matters most to you?</div>
       <div class="q-sub">Pick any that apply — we'll prioritize these when building your kit.</div>
@@ -318,6 +333,7 @@
 
     <!-- CARD 8: Gender (single-select, optional) -->
     <div class="card pink" [class.active]="isActiveStep('gender')">
+      <div class="washi">About You</div>
       <div class="q-eyebrow">Step {{ step() + 1 }} of 8</div>
       <div class="q-text">How do you identify?</div>
       <div class="q-sub">Optional — helps us fine-tune sizing. Skip if you'd rather not say.</div>
@@ -337,6 +353,7 @@
 
     <!-- CARD 9: Reveal -->
     <div class="card lav" [class.active]="step() === 8">
+      <div class="washi">All Packed</div>
       <svg width="54" height="54" viewBox="0 0 64 64" style="margin-bottom: 18px">
         <circle cx="32" cy="32" r="28" fill="#fff" />
         <path
