@@ -13,6 +13,7 @@ import { SeoService } from '../common/seo.service';
 import { JsonLdService } from '../common/json-ld.service';
 import { organizationNode, websiteNode, breadcrumbNode } from '../common/site-entities';
 import { MasterDataService } from '../common/master-data/master-data.service';
+import { ImgFallbackDirective } from '../common/img-fallback/img-fallback.directive';
 
 type SortOption = 'default' | 'popular' | 'price-low' | 'price-high' | 'name';
 type ProductSeason = string;
@@ -45,7 +46,7 @@ function setsEqual<T>(a: ReadonlySet<T>, b: ReadonlySet<T>): boolean {
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [FormsModule, PricePipe, RouterLink, PaginationComponent, FooterComponent],
+  imports: [ImgFallbackDirective, FormsModule, PricePipe, RouterLink, PaginationComponent, FooterComponent],
   templateUrl: './shop.component.html',
   styleUrl: './shop.component.css',
 })

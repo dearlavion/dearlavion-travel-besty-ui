@@ -9,6 +9,7 @@ import { TopSellingService } from './top-selling.service';
 import { SeoService } from '../common/seo.service';
 import { JsonLdService } from '../common/json-ld.service';
 import { organizationNode, websiteNode } from '../common/site-entities';
+import { ImgFallbackDirective } from '../common/img-fallback/img-fallback.directive';
 
 interface Step {
   num: string;
@@ -57,7 +58,7 @@ const BAG_TINTS = [
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, FooterComponent],
+  imports: [ImgFallbackDirective, RouterLink, FooterComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })

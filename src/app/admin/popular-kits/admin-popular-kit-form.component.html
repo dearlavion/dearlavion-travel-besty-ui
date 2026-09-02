@@ -14,7 +14,7 @@
       <span class="kit-preview-label">Popular Kit Preview</span>
       <div class="kit-preview-card">
         @if (form().image) {
-          <img class="kit-preview-thumb" [src]="form().image" [alt]="form().name || 'Kit preview'" />
+          <img appImgFallback class="kit-preview-thumb" [src]="form().image" [alt]="form().name || 'Kit preview'" />
         } @else {
           <div class="kit-preview-thumb kit-preview-thumb-empty">No image yet</div>
         }

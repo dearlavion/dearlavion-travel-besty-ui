@@ -37,7 +37,7 @@ export type NewPopularKit = Omit<PopularKit, 'id'>;
 const SEED_KITS: PopularKit[] = [
   {
     id: 'beach-essentials',
-    image: 'https://picsum.photos/seed/beach-starter-pack/600/420',
+    image: '/placeholder-product.svg',
     name: 'Beach Starter Pack',
     tag: 'warm climates',
     destination: 'Beach',
@@ -55,7 +55,7 @@ const SEED_KITS: PopularKit[] = [
   },
   {
     id: 'backpacker-kit',
-    image: 'https://picsum.photos/seed/backpacker-kit/600/420',
+    image: '/placeholder-product.svg',
     name: 'Backpacker Kit',
     tag: 'long stays',
     destination: 'Mountain',
@@ -89,7 +89,7 @@ const SEED_KITS: PopularKit[] = [
   },
   {
     id: 'winter-city-break',
-    image: 'https://picsum.photos/seed/winter-city-break/600/420',
+    image: '/placeholder-product.svg',
     name: 'Winter City Break',
     tag: 'short stays',
     destination: 'City',
@@ -121,7 +121,7 @@ const SEED_KITS: PopularKit[] = [
   },
   {
     id: 'group-travel-bundle',
-    image: 'https://picsum.photos/seed/group-travel-bundle/600/420',
+    image: '/placeholder-product.svg',
     name: 'Group Travel Bundle',
     tag: '2–6 people',
     destination: 'Beach',
@@ -154,7 +154,7 @@ const SEED_KITS: PopularKit[] = [
   },
   {
     id: 'day-hike-essentials',
-    image: 'https://picsum.photos/seed/day-hike-essentials/600/420',
+    image: '/placeholder-product.svg',
     name: 'Day Hike Essentials',
     tag: 'day trips',
     destination: 'Mountain',
@@ -172,7 +172,7 @@ const SEED_KITS: PopularKit[] = [
   },
   {
     id: 'airport-carry-on',
-    image: 'https://picsum.photos/seed/airport-carry-on/600/420',
+    image: '/placeholder-product.svg',
     name: 'Airport Carry-On',
     tag: 'flight day',
     destination: 'City',

@@ -18,7 +18,7 @@
             <div class="preview-badge preview-badge-sale">Sale</div>
           }
           @if (effectiveCover()) {
-            <img class="product-preview-thumb" [src]="effectiveCover()" [alt]="effectiveName() || 'Product preview'" />
+            <img appImgFallback class="product-preview-thumb" [src]="effectiveCover()" [alt]="effectiveName() || 'Product preview'" />
           } @else {
             <div class="product-preview-thumb product-preview-thumb-empty">No image yet</div>
           }
@@ -133,7 +133,7 @@
       @for (photo of form().images; track $index) {
         <div class="media-row">
           @if (photo) {
-            <img [src]="photo" [alt]="'Gallery photo ' + ($index + 1)" class="photo-thumb" />
+            <img appImgFallback [src]="photo" [alt]="'Gallery photo ' + ($index + 1)" class="photo-thumb" />
           } @else {
             <div class="photo-thumb photo-thumb-empty"></div>
           }

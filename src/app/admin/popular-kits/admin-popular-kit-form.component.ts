@@ -9,6 +9,7 @@ import { NewPopularKit, PopularKitsService } from './popular-kits.service';
 import { ToastService } from '../../common/toast/toast.service';
 import { ImageUploadFieldComponent } from '../../common/image-upload/image-upload-field.component';
 import { MasterDataService } from '../../common/master-data/master-data.service';
+import { ImgFallbackDirective } from '../../common/img-fallback/img-fallback.directive';
 
 interface PopularKitFormModel {
   name: string;
@@ -36,10 +37,12 @@ function emptyForm(): PopularKitFormModel {
 
 // Shared add/edit form — same toSignal(paramMap) "no :id means add mode" pattern as
 // AdminProductFormComponent.
+const PLACEHOLDER_IMAGE = '/placeholder-product.svg';
+
 @Component({
   selector: 'app-admin-popular-kit-form',
   standalone: true,
-  imports: [FormsModule, RouterLink, ImageUploadFieldComponent],
+  imports: [ImgFallbackDirective, FormsModule, RouterLink, ImageUploadFieldComponent],
   templateUrl: './admin-popular-kit-form.component.html',
   styleUrl: './admin-popular-kit-form.component.css',
 })
@@ -147,7 +150,9 @@ export class AdminPopularKitFormComponent {
     const fields: NewPopularKit = {
       name: f.name.trim(),
       tag: f.tag.trim(),
-      image: f.image.trim() || `https://picsum.photos/seed/${Date.now()}/600/420`,
+      // A locally-served placeholder rather than a generated picsum URL: that host going down
+      // takes every kit card with it, and this one is part of the app's own bundle.
+      image: f.image.trim() || PLACEHOLDER_IMAGE,
       destination: f.destination,
       season: f.season,
       party: f.party,

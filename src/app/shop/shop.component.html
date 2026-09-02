@@ -137,7 +137,7 @@
             <div class="popular-badge">🔥 Popular</div>
           }
           @if (product.image || product.images[0]; as cover) {
-            <img [src]="cover" [alt]="product.name" class="card-photo" />
+            <img appImgFallback [src]="cover" [alt]="product.name" class="card-photo" />
           } @else {
             <span>{{ product.icon }}</span>
           }

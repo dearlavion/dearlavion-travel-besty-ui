@@ -178,9 +178,9 @@ export const PRODUCT_ITEMS: ProductItem[] = [
   {
     id: '4', productId: 'compact-first-aid-kit', name: 'Compact First-Aid Kit', price: 16.0, currency: 'USD', icon: '🩹', stock: 47, soldOut: false, active: true,
     images: [
-      'https://picsum.photos/seed/first-aid-1/800/800',
-      'https://picsum.photos/seed/first-aid-2/800/800',
-      'https://picsum.photos/seed/first-aid-3/800/800',
+      '/placeholder-product.svg',
+      '/placeholder-product.svg',
+      '/placeholder-product.svg',
     ],
     videos: [
       { title: 'How to use', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', author: '@travel_with_mia' },
@@ -210,8 +210,8 @@ export const PRODUCT_ITEMS: ProductItem[] = [
   {
     id: '21', productId: '50ml-sunscreen-spf50', name: '50ml Sunscreen SPF50', price: 9.5, currency: 'USD', icon: '🧴', stock: 55, soldOut: false, active: true,
     images: [
-      'https://picsum.photos/seed/sunscreen-1/800/800',
-      'https://picsum.photos/seed/sunscreen-2/800/800',
+      '/placeholder-product.svg',
+      '/placeholder-product.svg',
     ],
     videos: [
       { title: 'A day in my life using this sunscreen', url: 'https://youtu.be/dQw4w9WgXcQ', author: '@sunnyskintravels' },

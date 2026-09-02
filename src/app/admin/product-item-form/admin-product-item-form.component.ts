@@ -8,6 +8,7 @@ import { computeEffectivePrice, ProductItemService, ProductItemView } from '../.
 import { ToastService } from '../../common/toast/toast.service';
 import { ImageUploadFieldComponent } from '../../common/image-upload/image-upload-field.component';
 import { PricePipe } from '../../common/price.pipe';
+import { ImgFallbackDirective } from '../../common/img-fallback/img-fallback.directive';
 
 const MAX_MEDIA = 5;
 
@@ -55,7 +56,7 @@ function emptyItemForm(): ItemFormModel {
 @Component({
   selector: 'app-admin-product-item-form',
   standalone: true,
-  imports: [FormsModule, RouterLink, ImageUploadFieldComponent, PricePipe],
+  imports: [ImgFallbackDirective, FormsModule, RouterLink, ImageUploadFieldComponent, PricePipe],
   templateUrl: './admin-product-item-form.component.html',
   styleUrl: './admin-product-item-form.component.css',
 })
