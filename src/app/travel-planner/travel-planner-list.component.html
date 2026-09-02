@@ -20,13 +20,26 @@
     />
   }
 
+  @if (plans().length > 0) {
+    <input
+      type="search"
+      class="planner-input planner-search"
+      name="tripSearch"
+      placeholder="Search trips or destinations…"
+      [ngModel]="search()"
+      (ngModelChange)="setSearch($event)"
+    />
+  }
+
   @if (!loaded()) {
     <p class="planner-empty">Loading your trips…</p>
   } @else if (plans().length === 0) {
     <p class="planner-empty">No trips yet. Name one above to get started.</p>
+  } @else if (filtered().length === 0) {
+    <p class="planner-empty">No trips match “{{ search() }}”.</p>
   } @else {
     <ul class="planner-list">
-      @for (plan of plans(); track plan.id) {
+      @for (plan of pagedPlans(); track plan.id) {
         <li class="planner-card">
           <a [routerLink]="['/planner', 'itinerary', plan.id]" class="planner-card-main">
             <span class="planner-card-name">{{ plan.name }}</span>
@@ -49,5 +62,13 @@
         </li>
       }
     </ul>
+
+    @if (totalPages() > 1) {
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        (pageChange)="goToPage($event)"
+      />
+    }
   }
 </div>

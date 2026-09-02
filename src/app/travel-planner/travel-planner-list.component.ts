@@ -1,15 +1,18 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { PaginationComponent } from '../common/pagination/pagination.component';
 import { ToastService } from '../common/toast/toast.service';
 import { TravelPlan, TravelPlannerService } from './travel-planner.service';
 import { TripNamePopupComponent } from './trip-name-popup/trip-name-popup.component';
+
+const PAGE_SIZE = 10;
 
 /** The user's trips: create, open, delete. Editing a trip's contents lives on the detail page. */
 @Component({
   selector: 'app-travel-planner-list',
   standalone: true,
-  imports: [FormsModule, RouterLink, TripNamePopupComponent],
+  imports: [FormsModule, RouterLink, PaginationComponent, TripNamePopupComponent],
   templateUrl: './travel-planner-list.component.html',
   styleUrl: './travel-planner.component.css',
 })
@@ -19,6 +22,40 @@ export class TravelPlannerListComponent {
   private readonly router = inject(Router);
 
   protected readonly plans = this.planner.plans;
+
+  // ── Search + paging ──────────────────────────────────────────────────────────────────────────
+  // Both are client-side: the list is already fully loaded, so filtering it here avoids a round
+  // trip per keystroke and keeps the same shape the admin list pages use.
+  protected readonly search = signal('');
+  protected readonly page = signal(0); // 0-indexed
+
+  /** Matches the trip name and any destination in it, so "Bangkok" finds the trip that visits it. */
+  protected readonly filtered = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    if (!term) return this.plans();
+    return this.plans().filter(
+      (plan) =>
+        plan.name.toLowerCase().includes(term) ||
+        plan.destinations.some((d) => d.name.toLowerCase().includes(term)),
+    );
+  });
+
+  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE)));
+  /** Clamped, so deleting the last row on the final page doesn't strand the view past the end. */
+  protected readonly currentPage = computed(() => Math.min(this.page(), this.totalPages() - 1));
+  protected readonly pagedPlans = computed(() => {
+    const start = this.currentPage() * PAGE_SIZE;
+    return this.filtered().slice(start, start + PAGE_SIZE);
+  });
+
+  protected setSearch(term: string): void {
+    this.search.set(term);
+    this.page.set(0); // a narrower list makes the old page number meaningless
+  }
+
+  protected goToPage(page: number): void {
+    this.page.set(Math.max(0, Math.min(page, this.totalPages() - 1)));
+  }
   protected readonly loaded = this.planner.loaded;
   protected readonly naming = signal(false);
   protected readonly creating = signal(false);

@@ -478,3 +478,10 @@
 .planner-create-btn {
   margin-bottom: 1.5rem;
 }
+
+.planner-search {
+  width: 100%;
+  max-width: 26rem;
+  margin-bottom: 1.25rem;
+  border-radius: 999px;
+}

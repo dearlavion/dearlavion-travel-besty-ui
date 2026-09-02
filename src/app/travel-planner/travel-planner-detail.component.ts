@@ -73,6 +73,9 @@ export class TravelPlannerDetailComponent {
         this.name.set(plan.name);
         this.destinations.set(plan.destinations ?? []);
         this.loaded.set(true);
+        // A trip with no destinations has nothing to show, which is exactly its state right after
+        // creation — open straight into editing rather than on an empty page behind a button.
+        if ((plan.destinations ?? []).length === 0) this.editing.set(true);
       },
       error: () => {
         this.notFound.set(true);
