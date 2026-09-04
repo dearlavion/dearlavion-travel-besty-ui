@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FooterComponent } from '../../common/footer/footer.component';
 
 /**
  * The planner's front door: the two kinds of thing a signed-in traveller keeps. Kits are what you
@@ -9,7 +10,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-planner-hub',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, FooterComponent],
   templateUrl: './planner-hub.component.html',
   styleUrl: './planner-hub.component.css',
 })

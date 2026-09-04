@@ -2,16 +2,22 @@
   display: block;
 }
 
-/* Calm blue "board" the sticky notes are pinned to. */
+/* Calm blue "board" the sticky notes are pinned to. It runs straight into the footer — no gap. */
 .hub-board {
-  min-height: 100vh;
+  min-height: 82vh;
   background: #a7c1d4;
 }
 
 .hub-page {
   max-width: 620px;
   margin: 0 auto;
-  padding: 56px 28px 120px;
+  padding: 104px 28px 128px;
+}
+
+/* The shared footer normally floats on a white page with a top margin; here it sits directly
+   against the blue board, so drop that margin and let its own border be the divider. */
+:host ::ng-deep app-footer footer {
+  margin-top: 0;
 }
 
 .hub-head {
@@ -114,18 +120,39 @@
 }
 
 @media (max-width: 520px) {
+  /* Board hugs its content on a phone — no tall empty stretch before the footer. */
+  .hub-board {
+    min-height: 0;
+  }
   .hub-page {
-    padding: 40px 18px 90px;
+    padding: 76px 24px 100px;
   }
   .hub-grid {
-    gap: 20px 18px;
+    gap: 16px 14px;
   }
   .hub-tile {
-    padding: 1.2rem 1.1rem;
-    gap: 0.45rem;
+    padding: 1.15rem 1rem;
+    gap: 0.4rem;
+    /* Gentler tilt + tighter shadow so the right-hand notes don't run under the screen edge. */
+    box-shadow: 0 12px 22px -14px rgba(28, 40, 52, 0.5);
+  }
+  .hub-tile:nth-child(1) {
+    transform: rotate(-1.4deg);
+  }
+  .hub-tile:nth-child(2) {
+    transform: rotate(1.4deg);
+  }
+  .hub-tile:nth-child(3) {
+    transform: rotate(-1deg);
+  }
+  .hub-tile:nth-child(4) {
+    transform: rotate(1.6deg);
+  }
+  .hub-tile--outline {
+    box-shadow: 0 10px 18px -14px rgba(28, 40, 52, 0.4);
   }
   .hub-tile-title {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
   }
   .hub-tile-sub {
     font-size: 0.8rem;
