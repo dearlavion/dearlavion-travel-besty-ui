@@ -498,17 +498,47 @@ section {
 .steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 26px;
+  gap: 30px 26px;
   max-width: 1160px;
   margin: 0 auto;
-  padding: 0 32px;
+  /* Extra top/bottom room (beyond the plain grid gap) so the tilted cards' shadows have air on a
+     white page instead of crowding the sections above/below. */
+  padding: 22px 32px;
 }
 
+/* Sticky-note cards, same treatment as the /planner board: square, square corners, a tilt each,
+   a paper drop-shadow — but here they sit straight on the page's own white rather than a
+   coloured mat. */
 .step-card {
-  background: var(--tint-cream);
-  border-radius: var(--radius);
-  padding: 36px 30px;
   position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 34px 30px;
+  box-shadow: 0 20px 34px -18px rgba(58, 46, 46, 0.3);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.step-card:hover {
+  transform: rotate(0) translateY(-5px);
+  box-shadow: 0 28px 44px -18px rgba(58, 46, 46, 0.38);
+  z-index: 2;
+}
+
+.step-card:nth-child(1) {
+  background: #f4f1e8;
+  transform: rotate(-2deg);
+}
+.step-card:nth-child(2) {
+  background: #f6c9db;
+  transform: rotate(1.6deg);
+}
+.step-card:nth-child(3) {
+  background: #f6eec9;
+  transform: rotate(-1.4deg);
 }
 
 .step-num {
@@ -520,15 +550,20 @@ section {
 }
 
 .step-title {
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: 18px;
+  line-height: 1.25;
+  color: #1c1c1c;
   margin-bottom: 8px;
 }
 
 .step-text {
   font-size: 14.5px;
-  color: var(--color-ink-soft);
+  line-height: 1.5;
+  color: #3a3a3a;
 }
 
 .trust-band {
@@ -772,6 +807,34 @@ section {
      source order. */
   .steps {
     grid-template-columns: 1fr;
+    /* Fixes each note to the same width regardless of its own text — see the matching comment in
+       planner-hub.component.css for why max-width + margin:auto isn't enough here. */
+    justify-items: center;
+    gap: 16px;
+    padding: 16px 24px;
+  }
+
+  /* Same treatment as the /planner notes on mobile: a fixed, centred size instead of stretching
+     full-width, so every note is the same (smaller) size, gentler tilt so corners stay inside
+     the page, and the text centred to match. */
+  .step-card {
+    width: 230px;
+    padding: 1rem 0.9rem;
+  }
+  .step-card:nth-child(1) {
+    transform: rotate(-1.4deg);
+  }
+  .step-card:nth-child(2) {
+    transform: rotate(1.2deg);
+  }
+  .step-card:nth-child(3) {
+    transform: rotate(-1deg);
+  }
+  .step-title {
+    font-size: 0.86rem;
+  }
+  .step-text {
+    font-size: 0.72rem;
   }
 
   .kit-arrow {
