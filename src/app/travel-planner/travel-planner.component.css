@@ -475,6 +475,15 @@
   background: var(--tint-cream, #fdf7ee);
 }
 
+.export-menu button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.export-menu button:disabled:hover {
+  background: none;
+}
+
 .planner-create-btn {
   margin-bottom: 1.5rem;
 }

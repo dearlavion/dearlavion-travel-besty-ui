@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ToastService } from '../common/toast/toast.service';
 import { PlannedActivity, PlannedDestination, TravelPlan, TravelPlannerService } from './travel-planner.service';
 import { downloadTripCsv, downloadTripPdf } from './travel-planner-export';
+import { downloadTripCreativePdf } from './travel-planner-creative-export';
 import { TripNamePopupComponent } from './trip-name-popup/trip-name-popup.component';
 
 // The same tints the kit cards use (see my-kit.component.ts), so a trip looks like it belongs to
@@ -265,6 +266,18 @@ export class TravelPlannerDetailComponent {
   protected exportPdf(): void {
     this.exportOpen.set(false);
     downloadTripPdf(this.currentPlan()).catch(() => this.toast.error('Could not build the PDF'));
+  }
+
+  /** Rasterizing the scrapbook template (html2canvas) takes noticeably longer than the hand-drawn
+   *  table PDF, so this gets its own loading flag rather than reusing a generic "busy" signal. */
+  protected readonly buildingCreativePdf = signal(false);
+
+  protected exportCreativePdf(): void {
+    this.exportOpen.set(false);
+    this.buildingCreativePdf.set(true);
+    downloadTripCreativePdf(this.currentPlan())
+      .catch(() => this.toast.error('Could not build the creative PDF'))
+      .finally(() => this.buildingCreativePdf.set(false));
   }
 
   protected startEditing(): void {

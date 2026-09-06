@@ -220,6 +220,9 @@
           <div class="export-menu" role="menu">
             <button type="button" role="menuitem" (click)="exportCsv()">📊 Excel (CSV)</button>
             <button type="button" role="menuitem" (click)="exportPdf()">📄 PDF table</button>
+            <button type="button" role="menuitem" [disabled]="buildingCreativePdf()" (click)="exportCreativePdf()">
+              🎨 {{ buildingCreativePdf() ? 'Building…' : 'Creative PDF' }}
+            </button>
           </div>
         }
       </div>

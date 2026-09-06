@@ -19,13 +19,15 @@ const PDF_HEADERS = ['DESTINATION', 'DATES', 'ACTIVITY', 'WHEN', 'NOTES'];
 /** --tint-green (#EBF2E4), the same header tint the app uses elsewhere. */
 const HEADER_FILL: [number, number, number] = [235, 242, 228];
 
-function formatDate(iso?: string | null): string {
+/** Shared with travel-planner-creative-export.ts — same "Mar 4, 2026" shape everywhere a date
+ *  is shown standalone (not paired with a time). */
+export function formatDate(iso?: string | null): string {
   if (!iso) return '';
   const date = new Date(iso.length === 10 ? `${iso}T00:00` : iso);
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function formatTime(iso?: string | null): string {
+export function formatTime(iso?: string | null): string {
   if (!iso) return '';
   return new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
@@ -69,7 +71,7 @@ export function toRows(plan: TravelPlan): TripRow[] {
   return rows;
 }
 
-function slugify(value: string): string {
+export function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'trip';
 }
 
