@@ -48,9 +48,10 @@ export class ProfileSettingsComponent {
         this.savingEmail.set(false);
         this.commitProfileAndReload();
       },
-      error: () => {
+      error: (err) => {
         this.savingEmail.set(false);
-        this.toast.error('Could not update email. Please try again.');
+        // On an expired session (401) httpErrorInterceptor has already explained and redirected.
+        if (err?.status !== 401) this.toast.error('Could not update email. Please try again.');
       },
     });
   }

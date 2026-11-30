@@ -54,13 +54,12 @@
 
       <label>
         <span>Role</span>
-        <select [ngModel]="form().activeProfile" (ngModelChange)="updateField('activeProfile', $event)" name="activeProfile">
-          <option value="USER">User</option>
-          <option value="STAFF">Staff</option>
-          <option value="ADMIN">Admin</option>
-        </select>
+        <input type="text" [value]="form().activeProfile" name="role" readonly disabled />
       </label>
     </div>
+    <p class="hint">
+      {{ isEditMode() ? 'Only a superadmin can change roles.' : 'New users get the USER role. Only a superadmin can give admin access.' }}
+    </p>
 
     <div class="field-row">
       <label>

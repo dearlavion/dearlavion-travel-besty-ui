@@ -21,7 +21,9 @@ COPY . .
 # title/meta tags baked in, instead of the empty <app-root> shell every route used to ship.
 # Product Detail stays CSR-only (RenderMode.Server, the ** fallback) — full SSR for a dynamic,
 # backend-driven catalog is a bigger deployment change, deliberately out of scope here.
-RUN yarn build --configuration production
+# Default is production. The homelab image passes --build-arg BUILD_CONFIG=homelab.
+ARG BUILD_CONFIG=production
+RUN yarn build --configuration "$BUILD_CONFIG"
 
 # =========================
 # Stage 2: Runtime (Nginx)

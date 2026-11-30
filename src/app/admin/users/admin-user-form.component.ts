@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { catchError, map, Observable, of, switchMap } from 'rxjs';
 import { AdminUser, AdminUserService, UserRole } from './admin-user.service';
 import { ToastService } from '../../common/toast/toast.service';
 
@@ -17,6 +18,12 @@ interface UserFormModel {
 
 function emptyForm(): UserFormModel {
   return { username: '', email: '', password: '', firstname: '', lastname: '', phone: '', activeProfile: 'USER' };
+}
+
+/** auth-service explains refusals in `message`, e.g. "Permission required: update". */
+function errorMessage(err: { error?: { message?: unknown } }, fallback: string): string {
+  const message = err?.error?.message;
+  return typeof message === 'string' && message ? message : fallback;
 }
 
 // :username present in the route = edit mode, same toSignal(paramMap) + no-id-means-add pattern
@@ -91,41 +98,55 @@ export class AdminUserFormComponent {
           firstname: f.firstname.trim() || undefined,
           lastname: f.lastname.trim() || undefined,
           phone: f.phone.trim() || undefined,
-          activeProfile: f.activeProfile,
         })
         .subscribe({
           next: () => {
             this.submitting.set(false);
             this.toast.showAndReload('User updated');
           },
-          error: () => {
+          error: (err) => {
             this.submitting.set(false);
-            this.toast.error('Failed to update user');
+            this.toast.error(errorMessage(err, 'Failed to update user'));
           },
         });
       return;
     }
 
+    const username = f.username.trim();
     this.userService
       .create({
-        username: f.username.trim(),
+        username,
         email: f.email.trim(),
         password: f.password,
-        firstname: f.firstname.trim() || undefined,
-        lastname: f.lastname.trim() || undefined,
         phone: f.phone.trim() || undefined,
-        activeProfile: f.activeProfile,
       })
+      .pipe(switchMap(() => this.saveNames(username, f.firstname.trim(), f.lastname.trim())))
       .subscribe({
-        next: () => {
+        next: (namesSaved) => {
           this.submitting.set(false);
-          this.toast.showAndReload('User created', 'success', '/admin/users');
+          if (namesSaved) {
+            this.toast.showAndReload('User created', 'success', '/admin/users');
+          } else {
+            this.toast.showAndReload('User created, but the name was not saved', 'error', '/admin/users');
+          }
         },
         error: (err) => {
           this.submitting.set(false);
-          this.toast.error(err?.error?.message ?? 'Failed to create user');
+          this.toast.error(errorMessage(err, 'Failed to create user'));
         },
       });
+  }
+
+  /** auth-service's create ignores first and last name, so they are saved with a follow-up update.
+   * Emits false if that update fails: the user exists by then, so it must not look like a failed create. */
+  private saveNames(username: string, firstname: string, lastname: string): Observable<boolean> {
+    if (!firstname && !lastname) return of(true);
+    return this.userService
+      .update(username, { firstname: firstname || undefined, lastname: lastname || undefined })
+      .pipe(
+        map(() => true),
+        catchError(() => of(false)),
+      );
   }
 
   protected toggleActive(): void {
@@ -139,9 +160,9 @@ export class AdminUserFormComponent {
         this.togglingActive.set(false);
         this.toast.success(next ? 'User reactivated' : 'User deactivated');
       },
-      error: () => {
+      error: (err) => {
         this.togglingActive.set(false);
-        this.toast.error('Failed to update user status');
+        this.toast.error(errorMessage(err, 'Failed to update user status'));
       },
     });
   }
@@ -157,9 +178,9 @@ export class AdminUserFormComponent {
         this.newPassword.set('');
         this.toast.success('Password updated');
       },
-      error: () => {
+      error: (err) => {
         this.settingPassword.set(false);
-        this.toast.error('Failed to update password');
+        this.toast.error(errorMessage(err, 'Failed to update password'));
       },
     });
   }

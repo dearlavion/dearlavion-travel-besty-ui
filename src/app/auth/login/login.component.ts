@@ -6,6 +6,18 @@ import { AuthService } from '../auth.service';
 import { environment } from '../../../environments/environment';
 import { ToastService } from '../../common/toast/toast.service';
 
+/** auth-service says why it refused: wrong credentials, a pending or deactivated account (401), or a
+ * disabled project (403). 429/503 is what a login rate limit in front of it answers. */
+function loginErrorMessage(err: { status?: number; error?: { message?: unknown } }): string {
+  const reason = err?.error?.message;
+  if ((err?.status === 401 || err?.status === 403) && typeof reason === 'string' && reason !== 'Invalid credentials') {
+    return reason;
+  }
+  if (err?.status === 401) return 'Invalid email or password.';
+  if (err?.status === 429 || err?.status === 503) return 'Too many attempts or service unavailable. Try again in a minute.';
+  return 'Could not log in. Please try again.';
+}
+
 // Real-backend mode (yarn start:dev): submit logs in against auth-service-v2 via AuthService.login().
 // Mock mode (yarn start): no backend — pick a local stub identity (admin/traveler) to become.
 // Either way, arriving here via requireLoginGuard (e.g. from /admin or /profile) carries a
@@ -46,7 +58,7 @@ export class LoginComponent {
       next: () => this.toast.showAndReload('Logged in successfully', 'success', this.postLoginUrl()),
       error: (err) => {
         this.submitting.set(false);
-        const message = err?.status === 401 ? 'Invalid email or password.' : 'Could not log in. Please try again.';
+        const message = loginErrorMessage(err);
         // Kept alongside the toast (not swapped for it) — this one stays put next to the fields
         // until the next attempt, rather than fading after 3s like the toast does.
         this.error.set(message);

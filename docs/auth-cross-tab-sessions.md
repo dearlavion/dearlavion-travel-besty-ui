@@ -78,8 +78,16 @@ when, on one of those pages, the tab becomes **logged out**, or **drops admin** 
 - It is **not** per-tab isolation. You cannot hold two different identities in two tabs at once —
   by design, all tabs share one identity. (If you ever want genuinely independent tab sessions,
   that's the opposite change: move the token/user to `sessionStorage`.)
-- It does **not** add a refresh-token or extend expiry. Tokens still expire per auth-service-v2's
-  `JWT_EXPIRES_IN` (24h by default); an expired token is rejected on the next backend call.
+- It does **not** add a refresh-token or extend expiry. Tokens still expire per the auth service's
+  `JWT_EXPIRES_IN_SECONDS` (24h by default).
+
+## Expired sessions
+
+When a backend answers **401**,
+[`http-error.interceptor.ts`](../src/app/auth/http-error.interceptor.ts) logs the user out, shows
+"Your session has expired" and goes to `/login?returnUrl=…`. This covers the store, payment and
+notification calls, and the auth service's account and user-management calls. Login and signup are
+left out, because there a 401 is not an expired session.
 
 ## Manual test
 

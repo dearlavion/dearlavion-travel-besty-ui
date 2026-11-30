@@ -15,6 +15,8 @@ export interface AdminUser {
   active?: boolean;
 }
 
+// No role in either input: auth-service ignores it here (new users are always USER, edits never
+// change it). Only a superadmin can give a user admin access.
 export interface CreateUserInput {
   username: string;
   email: string;
@@ -22,7 +24,6 @@ export interface CreateUserInput {
   firstname?: string;
   lastname?: string;
   phone?: string;
-  activeProfile?: UserRole;
 }
 
 export interface UpdateUserInput {
@@ -30,7 +31,6 @@ export interface UpdateUserInput {
   firstname?: string;
   lastname?: string;
   phone?: string;
-  activeProfile?: UserRole;
 }
 
 const ADMIN_BASE = `${environment.authUrl}/admin/users`;
