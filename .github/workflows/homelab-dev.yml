@@ -71,6 +71,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # build=false: the image was just built above, so homelab-frontend only deploys it.
       # Starts "homelab-frontend" in the homelab repo. Needs a token that can run workflows there
       # (fine-grained PAT, repo dearlavion-homelab, permission Actions: read and write).
       - name: Trigger the homelab deploy
@@ -87,6 +88,7 @@ jobs:
             -R dearlavion/dearlavion-homelab \
             --ref dev \
             -f app=travel-besty-ui \
+            -f build=false \
             -f vm_target="$VM_TARGET" \
             -f deploy_mode="$DEPLOY_MODE"
           echo "Triggered homelab-frontend (travel-besty-ui) for ${{ github.sha }}."
