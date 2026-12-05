@@ -35,7 +35,7 @@ Login, signup, the account email and **Admin → Users** use the auth service, t
 - Creating a user with a first or last name takes two calls (the auth service ignores names on
   create), so the name also needs the `update` permission. If only that step fails, the user still
   exists and the app says the name was not saved.
-- There is no password reset by email yet. An admin sets a new password on the user's edit page.
+- Forgot password: auth-service emails a link to `/reset-password`. It needs SMTP settings and `PROJECT_RESET_URLS` (`travelbesty=https://<site>/reset-password`) on the auth service. An admin can also set a password on the user's edit page.
 - Login tokens last 24 hours by default and are not refreshed.
 
 ## Development server

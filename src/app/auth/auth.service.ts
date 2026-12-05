@@ -116,6 +116,16 @@ export class AuthService {
     );
   }
 
+  /** Asks auth-service to email a reset link. It answers the same whether or not the account exists. */
+  forgotPassword(email: string): Observable<unknown> {
+    return this.http.post(`${environment.authUrl}/auth/forgot-password`, { email }, { headers: this.tenantHeaders });
+  }
+
+  /** Sets a new password with the single-use token from the emailed link (the token carries the tenant). */
+  resetPassword(token: string, newPassword: string): Observable<unknown> {
+    return this.http.post(`${environment.authUrl}/auth/reset-password`, { token, newPassword });
+  }
+
   /** Self-service: update the caller's own account email. Real mode hits auth-service-v3's
    * PATCH /auth/me (authenticated via authInterceptor's bearer token — the backend derives the
    * target user from that token, never trusts a client-supplied identifier). Mock mode has no
