@@ -71,8 +71,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # build=false: the image was just built above, so homelab-frontend only deploys it.
-      # Starts "homelab-frontend" in the homelab repo. Needs a token that can run workflows there
+      # Starts "homelab-deploy-apps" in the homelab repo for this UI at this commit: the image built above
+      # is found there, so it is not built again. Needs a token that can run workflows there
       # (fine-grained PAT, repo dearlavion-homelab, permission Actions: read and write).
       - name: Trigger the homelab deploy
         env:
@@ -84,11 +84,11 @@ jobs:
             echo "::warning::Secret HOMELAB_DISPATCH_TOKEN is not set. Image pushed, but the homelab was not told to deploy."
             exit 0
           fi
-          gh workflow run homelab-frontend.yml \
+          gh workflow run homelab-deploy-apps.yml \
             -R dearlavion/dearlavion-homelab \
             --ref dev \
-            -f app=travel-besty-ui \
-            -f build=false \
+            -f ui=travelbesty \
+            -f source_ref="$GITHUB_SHA" \
             -f vm_target="$VM_TARGET" \
             -f deploy_mode="$DEPLOY_MODE"
-          echo "Triggered homelab-frontend (travel-besty-ui) for ${{ github.sha }}."
+          echo "Triggered homelab-deploy-apps (travel-besty-ui) for ${{ github.sha }}."
