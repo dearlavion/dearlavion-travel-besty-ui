@@ -93,7 +93,7 @@ jobs:
           gh workflow run homelab-deploy-apps.yml \
             -R dearlavion/dearlavion-homelab \
             --ref dev \
-            -f ui=travelbesty \
+            -f ui=travel-besty-ui \
             -f source_ref="$GITHUB_SHA" \
             -f vm_target="$VM_TARGET" \
             -f deploy_mode="$DEPLOY_MODE" \
