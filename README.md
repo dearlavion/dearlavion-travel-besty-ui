@@ -16,7 +16,7 @@ Which backends the app calls depends on the build configuration (`src/environmen
 | `yarn start` | `environment.ts` | None: mock data, stored in the browser |
 | `yarn start:dev` | `environment.dev.ts` | Local services: store API on `:4000`, auth on `:9081` |
 | `yarn build` (production, the Dockerfile default) | `environment.prod.ts` | `*.dearlavion.site` |
-| `yarn build --configuration homelab` | `environment.homelab.ts` | Same-origin `/api/store` and `/api/auth` |
+| `yarn build --configuration homelab` | `environment.homelab.ts` | Same-origin `/api/store` (including the master data lists) and `/api/auth` |
 
 The Spring store engine (`dearlavion-spring-store-engine-service`) listens on `:4010`. To use it
 with `yarn start:dev`, change `apiUrl` in `environment.dev.ts` to `http://localhost:4010`.
