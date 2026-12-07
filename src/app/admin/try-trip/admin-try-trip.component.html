@@ -1,0 +1,198 @@
+<div class="list-head">
+  <div>
+    <h1>Try a Trip</h1>
+    <p class="sub">
+      Pick the answers a shopper would give and see the kit the survey builds, the points behind each item, and why
+      every other product was left out. Nothing is saved.
+    </p>
+  </div>
+</div>
+
+@if (mockMode) {
+  <p class="notice">This page needs the real store service. Mock mode has no recommendation engine to explain.</p>
+}
+
+<form class="trip-form" (submit)="$event.preventDefault(); run()">
+  <div class="field">
+    <span class="label">Destinations <small>(none = all)</small></span>
+    <div class="chips">
+      @for (d of destinationOptions(); track d.id) {
+        <button type="button" class="chip" [class.on]="has(destinations(), d.value)" (click)="toggle(destinations, d.value)">
+          {{ d.emoji }} {{ d.value }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="row">
+    <label class="field">
+      <span class="label">Season</span>
+      <select [value]="season()" (change)="onSelect(season, $event)">
+        <option value="">Choose…</option>
+        @for (s of seasonOptions(); track s.id) {
+          <option [value]="s.value">{{ s.value }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="label">Party</span>
+      <select [value]="party()" (change)="onSelect(party, $event)">
+        <option value="">Choose…</option>
+        @for (p of partyOptions(); track p.id) {
+          <option [value]="p.value">{{ p.value }}</option>
+        }
+      </select>
+    </label>
+
+    @if (party() === 'Group') {
+      <label class="field">
+        <span class="label">Group size</span>
+        <input type="number" min="1" max="12" [value]="partySize()" (input)="onPartySize($event)" />
+      </label>
+    }
+
+    <label class="field">
+      <span class="label">Trip length</span>
+      <select [value]="duration()" (change)="onSelect(duration, $event)">
+        <option value="">Choose…</option>
+        @for (d of durationOptions(); track d.id) {
+          <option [value]="d.code ?? ''">{{ d.value }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="label">Transport <small>(optional)</small></span>
+      <select [value]="transportation()" (change)="onSelect(transportation, $event)">
+        <option value="">Any</option>
+        @for (t of transportationOptions(); track t.id) {
+          <option [value]="t.value">{{ t.value }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="label">Traveler <small>(optional)</small></span>
+      <select [value]="gender()" (change)="onSelect(gender, $event)">
+        <option value="">Any</option>
+        @for (g of genderOptions(); track g.id) {
+          <option [value]="g.value">{{ g.value }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="field">
+    <span class="label">Activities <small>(none = all)</small></span>
+    <div class="chips">
+      @for (a of activityOptions(); track a.id) {
+        <button type="button" class="chip" [class.on]="has(activities(), a.value)" (click)="toggle(activities, a.value)">
+          {{ a.emoji }} {{ a.value }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="label">Kits wanted <small>(none = all)</small></span>
+    <div class="chips">
+      @for (k of kitCategoryOptions(); track k.id) {
+        <button type="button" class="chip" [class.on]="has(kits(), k.value)" (click)="toggle(kits, k.value)">
+          {{ k.emoji }} {{ k.value }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <button type="submit" class="run-btn" [disabled]="!canRun()">
+    {{ loading() ? 'Working…' : 'Try this trip' }}
+  </button>
+</form>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (result(); as res) {
+  <section class="summary">
+    <p>
+      <strong>{{ res.explanation.kit.length }}</strong> of up to <strong>{{ res.explanation.targetSize }}</strong> items
+      picked, from <strong>{{ res.catalogProducts }}</strong> products.
+    </p>
+    <p class="muted">
+      Catalog loaded {{ res.catalogBuiltAt | date: 'medium' }}. If a product you just changed is missing, refresh the
+      catalog cache in Settings first.
+    </p>
+  </section>
+
+  <h2>The kit</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th class="num">Score</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pick of res.explanation.kit; track pick.productId) {
+          <tr>
+            <td class="name-cell">{{ pick.label }}</td>
+            <td>{{ pick.category }}</td>
+            <td class="num">{{ pick.score | number: '1.0-2' }}</td>
+            <td>
+              <ul class="reasons">
+                @for (r of pick.reasons; track r.text) {
+                  <li>
+                    <span class="pts">+{{ r.points | number: '1.0-2' }}</span> {{ r.text }}
+                  </li>
+                }
+              </ul>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="no-results">Nothing matches this trip.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Left out</h2>
+  @for (group of skippedGroups(); track group.key) {
+    <details class="group" [open]="group.key === 'excluded' && group.items.length > 0 && group.items.length <= 10">
+      <summary>
+        {{ group.title }} <span class="count">{{ group.items.length }}</span>
+      </summary>
+      <p class="muted">{{ group.hint }}</p>
+      @if (group.items.length) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th class="num">Score</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of group.items; track item.productId) {
+                <tr>
+                  <td class="name-cell">{{ item.name }}</td>
+                  <td>{{ item.category }}</td>
+                  <td class="num">{{ item.score === null ? '—' : (item.score | number: '1.0-2') }}</td>
+                  <td>{{ item.reason }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </details>
+  }
+}

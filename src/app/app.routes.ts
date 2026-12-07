@@ -28,6 +28,7 @@ import { AdminStatisticsComponent } from './admin/statistics/admin-statistics.co
 import { AdminSettingsComponent } from './admin/settings/admin-settings.component';
 import { AdminUserListComponent } from './admin/users/admin-user-list.component';
 import { AdminUserFormComponent } from './admin/users/admin-user-form.component';
+import { AdminTryTripComponent } from './admin/try-trip/admin-try-trip.component';
 import { AdminKitSettingsComponent } from './admin/kit-settings/admin-kit-settings.component';
 import { AdminMasterDataListComponent } from './admin/master-data/admin-master-data-list.component';
 import { AdminMasterDataDetailComponent } from './admin/master-data/admin-master-data-detail.component';
@@ -109,6 +110,8 @@ export const routes: Routes = [
       { path: 'orders', component: AdminOrdersComponent },
       { path: 'orders/:id', component: AdminOrderDetailComponent },
       { path: 'statistics', component: AdminStatisticsComponent },
+      // Backed by POST /admin/survey/explain, which needs the read permission; the backend enforces it.
+      { path: 'try-a-trip', component: AdminTryTripComponent },
       { path: 'settings', component: AdminSettingsComponent },
       { path: 'users', component: AdminUserListComponent, canActivate: [requireAdminGuard] },
       { path: 'users/new', component: AdminUserFormComponent, canActivate: [requireAdminGuard] },
