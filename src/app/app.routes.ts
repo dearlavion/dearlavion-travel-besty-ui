@@ -91,7 +91,9 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: AdminShellComponent,
-    canActivate: [requireLoginGuard],
+    // Admin only: the backends already refuse non-admins (403), this keeps them from landing on
+    // pages that would just look empty or broken.
+    canActivate: [requireLoginGuard, requireAdminGuard],
     children: [
       { path: '', redirectTo: 'products', pathMatch: 'full' },
       { path: 'products', component: AdminProductListComponent },

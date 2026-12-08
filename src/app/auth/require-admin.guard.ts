@@ -14,5 +14,7 @@ export const requireAdminGuard: CanActivateFn = (_route, state) => {
   if (auth.token() && auth.isAdmin()) return true;
 
   const router = inject(Router);
+  // Signed in but not an admin: send them home, not to a login page they've already passed.
+  if (auth.token()) return router.createUrlTree(['/']);
   return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
