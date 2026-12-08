@@ -54,7 +54,7 @@ export interface ExplainResponse {
 }
 
 /** "Try a trip" for admins: what the survey would recommend for these answers, and why every other
- * product is not in the kit. Reads only (needs the `read` permission); only exists on the real
+ * product is not in the kit. Reads only (needs the `BASIC_READ` permission); only exists on the real
  * backend, so there is no mock-mode equivalent. */
 @Injectable({ providedIn: 'root' })
 export class SurveyExplainService {

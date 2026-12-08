@@ -126,7 +126,7 @@ export class AdminTryTripComponent {
   }
 
   private messageFor(err: HttpErrorResponse): string {
-    if (err.status === 403) return 'You need the read permission to try a trip.';
+    if (err.status === 403) return 'You need the BASIC_READ permission to try a trip.';
     if (err.status === 401) return 'Your session has expired. Log in again.';
     if (err.status === 404) return 'The store service does not have this feature yet. Deploy a newer version of it.';
     return 'Could not run the trip. Try again.';

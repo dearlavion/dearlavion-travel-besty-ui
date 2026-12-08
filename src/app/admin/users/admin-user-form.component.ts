@@ -20,7 +20,7 @@ function emptyForm(): UserFormModel {
   return { username: '', email: '', password: '', firstname: '', lastname: '', phone: '', activeProfile: 'USER' };
 }
 
-/** auth-service explains refusals in `message`, e.g. "Permission required: update". */
+/** auth-service explains refusals in `message`, e.g. "Permission required: BASIC_UPDATE". */
 function errorMessage(err: { error?: { message?: unknown } }, fallback: string): string {
   const message = err?.error?.message;
   return typeof message === 'string' && message ? message : fallback;

@@ -29,11 +29,11 @@ Login, signup, the account email and **Admin → Users** use the auth service, t
   The role on the user form is read-only.
 - `ADMIN` and `STAFF` are admins. In the app, only the Users, Kit Settings and Master Data pages
   require an admin; other `/admin` pages open for any logged-in user, so access is enforced by the
-  backends. What an admin may do there depends on their permissions (`read`, `create`, `update`,
-  `delete`), which the auth service and the Spring store engine check. The app does not hide buttons,
+  backends. What an admin may do there depends on their permissions (`BASIC_READ`, `BASIC_UPDATE`,
+  `BASIC_DELETE`), which the auth service and the Spring store engine check. The app does not hide buttons,
   so a refused action fails when it is tried.
 - Creating a user with a first or last name takes two calls (the auth service ignores names on
-  create), so the name also needs the `update` permission. If only that step fails, the user still
+  create), so the name also needs the `BASIC_UPDATE` permission. If only that step fails, the user still
   exists and the app says the name was not saved.
 - Forgot password: auth-service emails a link to `/reset-password`. It needs SMTP settings and `PROJECT_RESET_URLS` (`travelbesty=https://<site>/reset-password`) on the auth service. An admin can also set a password on the user's edit page.
 - Login tokens last 24 hours by default and are not refreshed.

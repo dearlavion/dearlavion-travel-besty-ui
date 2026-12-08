@@ -110,7 +110,7 @@ export const routes: Routes = [
       { path: 'orders', component: AdminOrdersComponent },
       { path: 'orders/:id', component: AdminOrderDetailComponent },
       { path: 'statistics', component: AdminStatisticsComponent },
-      // Backed by POST /admin/survey/explain, which needs the read permission; the backend enforces it.
+      // Backed by POST /admin/survey/explain, which needs the BASIC_READ permission; the backend enforces it.
       { path: 'try-a-trip', component: AdminTryTripComponent },
       { path: 'settings', component: AdminSettingsComponent },
       { path: 'users', component: AdminUserListComponent, canActivate: [requireAdminGuard] },
