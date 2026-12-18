@@ -215,8 +215,7 @@ export class MyKitComponent {
   protected readonly sendingEmail = signal(false);
   // Stays true once a real backend send succeeds, disabling the button for the rest of this page
   // view — prevents firing the same kit contents to the inbox multiple times from repeat clicks.
-  // Not set for the logged-out/mock mailto: fallback, since that only opens a compose window and
-  // doesn't confirm anything was actually sent.
+  // Not set for the mailto: fallback, which cannot confirm a send.
   protected readonly emailSent = signal(false);
   protected readonly showNewsletterPopup = signal(false);
 
@@ -434,13 +433,13 @@ export class MyKitComponent {
     }
   }
 
-  /** Asks for a kit name, then — if logged in and the notification backend is actually deployed
-   * — sends it to the backend to email to the caller's own account email. Logged out, or
-   * notificationUrl isn't configured for this environment yet (see environment.prod.ts) — falls
-   * back to the original mailto: link, so anonymous visitors and not-yet-deployed environments
-   * see no regression. */
+  // Signed-out visitors go to sign-in first; the returnUrl brings them back to this kit.
   protected emailKit(): void {
     if (typeof window === 'undefined') return;
+    if (!this.isLoggedIn()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+      return;
+    }
     this.promptKitName().subscribe((name) => {
       if (name === null) return;
       this.doEmailKit(name);
@@ -451,7 +450,7 @@ export class MyKitComponent {
     const payload = this.exportPayload(name);
     if (!payload) return;
 
-    if (!this.isLoggedIn() || !environment.notificationUrl) {
+    if (!environment.notificationUrl) {
       window.location.href = buildKitMailto(payload);
       return;
     }

@@ -46,8 +46,8 @@ function toBody(k: KitExport): KitEmailBody {
 /**
  * Real backend send for My Kit's "Email my kit" action — POSTs to dearlavion-notification-service
  * (see that repo's KitEmailController). Authenticated only: the recipient is always the caller's
- * own account email (resolved server-side from the bearer token, never sent from here) — logged-
- * out visitors use kit-export.ts's mailto: fallback instead, never this service.
+ * own account email (resolved server-side from the bearer token, never sent from here); logged-
+ * out visitors are sent to sign in first.
  */
 @Injectable({ providedIn: 'root' })
 export class KitEmailService {
