@@ -11,7 +11,7 @@ export const environment = {
   authUrl: '/api/auth',
   // Not deployed in the homelab yet.
   paymentUrl: '',
-  notificationUrl: '',
+  notificationUrl: '/api/notification',
   // The option lists (destinations, seasons ...) are part of the store engine, so same path.
   masterDataUrl: '/api/store',
   customer: 'travelbesty',
